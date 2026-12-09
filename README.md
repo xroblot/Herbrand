@@ -6,6 +6,13 @@ Let `p` be an odd prime and `i` an odd integer with `3 ≤ i ≤ p - 2`. If the 
 the `p`-part of the class group of `ℚ(ζ_p)` is nontrivial, where `ω` is the Teichmüller
 character, then `p` divides the numerator of the Bernoulli number `B_{p-i}`.
 
+## Links
+
+* [Blueprint](https://xroblot.github.io/Herbrand/blueprint/)
+* [Blueprint as pdf](https://xroblot.github.io/Herbrand/blueprint.pdf)
+* [Dependency graph](https://xroblot.github.io/Herbrand/blueprint/dep_graph_document.html)
+* [Documentation pages for this repository](https://xroblot.github.io/Herbrand/docs/)
+
 ## Status
 
 The project is starting. It builds on Stickelberger's theorem, from the Mathlib pull request
