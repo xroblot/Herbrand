@@ -17,7 +17,7 @@ git = "https://github.com/PatrickMassot/checkdecls.git"
 [[require]]
 name = "mathlib"
 git = "https://github.com/xroblot/mathlib4"
-rev = "bca4923d9e149f3f0f087d0534efd8bcd81dd5f8"
+rev = "2fe12a776dc16e33d20bcbfc4760050fff8ae7fc"
 
 [blueprint]
 lean_doc_url = "https://xroblot.github.io/Herbrand/docs/"
