@@ -1,0 +1,775 @@
+% Blueprint of the Herbrand project.
+% Version: 9 December 2026, 18:05 (Europe/Paris).
+%
+% This file is the actual content of the blueprint. It is used both by the web
+% and the print version, and it should *not* include \begin{document}.
+%
+% Macros used, the same as in the SKW blueprint:
+%   \QQ \ZZ \cO \fP \fp \om \Gal \fn
+%
+% Plan:
+%   Chapter 1. Stickelberger's theorem for the Stickelberger ideal.
+%   Chapter 2. Congruences for Bernoulli numbers (Voronoi).
+%   Chapter 3. Herbrand's theorem.
+
+\chapter{Stickelberger's theorem for the Stickelberger ideal}
+\label{chap:stickelberger_ideal}
+
+Let $m$ be a positive integer, $k = \QQ(\zeta_m)$ and $G = \Gal(k/\QQ)$. Stickelberger's theorem,
+as proved in Mathlib PR \#46022 (the \emph{Stickelberger PR}), says that the element
+$\Theta = \sum_a a\,\sigma_a^{-1}$ of $\ZZ[G]$ annihilates the class group of $k$. The goal of
+this chapter is to prove that every $\nu \in \ZZ[G]$ such that $m\nu$ is a multiple of $\Theta$
+in $\ZZ[G]$ annihilates the class group of $k$.
+
+Everything in Sections~\ref{sec:setting} and~\ref{sec:stickelberger_pr} is taken from the
+Stickelberger PR and is used without proof. The new arguments take place in the group ring
+$\ZZ[G]$: the only arithmetic inputs are the two Galois actions on Gauss sums
+(\ref{lem:gal_gaussSum_eq_gaussSum} and \ref{lem:gauss_sum_galois_action_K}) and the
+factorization $(g_d^m) = \fp^{\Theta}$ (\ref{lem:gauss_sum_factorization_cyclotomic}).
+
+\section{Setting and notation}
+\label{sec:setting}
+
+Let $p$ be an odd prime and $m$ a positive integer with $p \nmid m$. Let $f$ be the
+multiplicative order of $p$ modulo $m$, and set $q = p^f$ and $d = (q-1)/m$.
+
+Let $L = \QQ(\zeta_{p(q-1)})$. Inside $L$, we consider the subfields
+\[
+  K = \QQ(\zeta_{q-1}), \qquad F = \QQ(\zeta_p), \qquad E = \QQ(\zeta_{mp}), \qquad
+  k = \QQ(\zeta_m),
+\]
+and we fix a primitive $p$-th root of unity $\zeta_p \in \cO_F$. Let $\fp$ be a maximal ideal of
+$\cO_k$ above $p$, let $\fP$ be a maximal ideal of $\cO_L$ above $\fp$ and let
+$P = \fP \cap \cO_K$. The residue field $\cO_K/P$ has $q$ elements.
+
+The \emph{Teichmüller character} $\om : \cO_K/P \to \cO_K$ is the multiplicative character
+such that $\om(x)$ is, for $x \neq 0$, the unique $(q-1)$-th root of unity of $\cO_K$ congruent
+to $x$ modulo $P$ (\texttt{MulChar.teichmuller}). The additive character
+$\psi : \cO_K/P \to \cO_F$ is $\psi(x) = \zeta_p^{\operatorname{tr}(x)}$, where
+$\operatorname{tr}$ is the trace from $\cO_K/P$ to $\ZZ/p\ZZ$ (\texttt{AddChar.traceChar}).
+
+\begin{definition}
+  \label{def:gauss_sum_s}
+  \lean{Stickelberger.gaussSum}
+  \leanok
+  For $a \in \ZZ$, the \emph{Gauss sum} is
+  \[
+    g_a = g(\om^{-a}, \psi) = \sum_{x \in \cO_K/P} \om(x)^{-a} \cdot \psi(x) \in \cO_L.
+  \]
+\end{definition}
+
+Let $G = \Gal(k/\QQ) \cong (\ZZ/m\ZZ)^\times$. For $a \in (\ZZ/m\ZZ)^\times$, let
+$\sigma_a \in G$ denote the element with $\sigma_a(\zeta_m) = \zeta_m^a$, and let
+$\langle a \rangle$ be the representative of $a$ in $\{0, \ldots, m-1\}$. The
+\emph{Stickelberger element} is
+\[
+  \Theta = \sum_{a \in (\ZZ/m\ZZ)^\times} \langle a \rangle\, \sigma_a^{-1} \in \ZZ[G].
+\]
+For a fractional ideal $\mathfrak{a}$ of $k$, we write
+$\mathfrak{a}^{\Theta} = \prod_{a \in (\ZZ/m\ZZ)^\times}
+\sigma_a^{-1}(\mathfrak{a})^{\langle a \rangle}$.
+
+\section{Results from the Stickelberger PR}
+\label{sec:stickelberger_pr}
+
+The statements of this section are proved in the Stickelberger PR. We do not repeat the proofs.
+
+\begin{lemma}
+  \label{lem:orderOf_teichmuller}
+  \lean{MulChar.orderOf_teichmuller}
+  \leanok
+  The order of $\om$ as a multiplicative character is $q - 1$. In particular
+  $\om(x)^{q-1} = 1$ for all $x \neq 0$.
+\end{lemma}
+
+\begin{lemma}
+  \label{lem:GaussSum_periodic}
+  \uses{def:gauss_sum_s}
+  \lean{Stickelberger.gaussSum_add_of_dvd}
+  \leanok
+  If $(q-1) \mid k$, then for all $a \in \ZZ$, $g_{a+k} = g_a$.
+\end{lemma}
+
+\begin{lemma}
+  \label{lem:gaussSum_ne_zero}
+  \uses{def:gauss_sum_s}
+  \lean{Stickelberger.gaussSum_ne_zero}
+  \leanok
+  For all $a \in \ZZ$, we have $g_a \neq 0$.
+\end{lemma}
+
+\begin{lemma}
+  \label{lem:galFEquiv}
+  \lean{Stickelberger.restrictGalEquivZMod}
+  \leanok
+  Restriction to $K$ induces an isomorphism $\Gal(L/F) \cong \Gal(K/\QQ) \cong
+  (\ZZ/(q-1)\ZZ)^\times$. For $\sigma \in \Gal(L/F)$, we denote by
+  $\fn(\sigma) \in \{0, \ldots, q-2\}$ the representative of its image, so that
+  $\sigma(\zeta_{q-1}) = \zeta_{q-1}^{\fn(\sigma)}$.
+\end{lemma}
+
+\begin{lemma}
+  \label{lem:gal_gaussSum_eq_gaussSum}
+  \uses{def:gauss_sum_s, lem:galFEquiv}
+  \lean{Stickelberger.smul_gaussSum_eq_mul_restrictGalEquivZMod}
+  \leanok
+  For all $\sigma \in \Gal(L/F)$ and $a \in \ZZ$,
+  \[
+    \sigma(g_a) = g_{a \cdot \fn(\sigma)}.
+  \]
+\end{lemma}
+
+\begin{lemma}
+  \label{lem:gauss_sum_galois_action_K}
+  \uses{def:gauss_sum_s}
+  \lean{Stickelberger.smul_gaussSum_eq_mul_gaussSum}
+  \leanok
+  Let $\tau \in \Gal(L/K)$ and $e \in (\ZZ/p\ZZ)^\times$ with $\tau(\zeta_p) = \zeta_p^e$.
+  Then for all $a \in \ZZ$,
+  \[
+    \tau(g_a) = \om(e)^{a} \cdot g_a.
+  \]
+\end{lemma}
+
+\begin{lemma}
+  \label{lem:inf_eq}
+  \lean{IsCyclotomicExtension.Rat.gcd_inf}
+  \leanok
+  We have $K \cap E = \QQ(\zeta_{\gcd(q-1, mp)}) = k$.
+\end{lemma}
+
+\begin{lemma}
+  \label{lem:gauss_sum_power_in_cyclotomic}
+  \uses{def:gauss_sum_s}
+  \lean{Stickelberger.exists_gaussSum_pow_eq_algebraMap}
+  \leanok
+  There exists $\Gamma \in \cO_k$ with $g_d^m = \Gamma$.
+\end{lemma}
+
+\begin{lemma}
+  \label{lem:gauss_sum_factorization_cyclotomic}
+  \uses{lem:gauss_sum_power_in_cyclotomic}
+  \lean{Stickelberger.span_singleton_eq_prod_of_gaussSum_pow_eq}
+  \leanok
+  Let $\Gamma \in \cO_k$ with $g_d^m = \Gamma$. Then $(\Gamma) = \fp^{\Theta}$ as ideals of
+  $\cO_k$.
+\end{lemma}
+
+\begin{theorem}
+  \label{thm:stickelberger}
+  \lean{Stickelberger.isPrincipal_prod_smul_pow_of_coprime}
+  \leanok
+  Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$, let $p$ be an odd prime with
+  $p \nmid m$ and let $\fp$ be a maximal ideal of $\cO_k$ above $p$. Then the ideal
+  $\fp^{\Theta}$ is principal.
+\end{theorem}
+
+\begin{lemma}
+  \label{lem:class_coprime_rep}
+  \lean{ClassGroup.exists_mk0_eq_and_isCoprime}
+  \leanok
+  Let $R$ be a Dedekind domain and $J$ a nonzero ideal of $R$. Every ideal class of $R$
+  contains an integral ideal coprime to $J$.
+\end{lemma}
+
+\begin{corollary}
+  \label{cor:stickelberger_annihilates}
+  \uses{thm:stickelberger, lem:class_coprime_rep}
+  \lean{stickelberger_theorem}
+  \leanok
+  Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$. The Stickelberger element $\Theta$
+  annihilates the ideal class group $\mathrm{Cl}(k)$: for every ideal class $c$,
+  \[
+    c^{\Theta} = \prod_{a \in (\ZZ/m\ZZ)^\times} \sigma_a^{-1}(c)^{\langle a \rangle} = 1.
+  \]
+\end{corollary}
+
+\section{The group ring}
+
+\begin{definition}
+  \label{def:si_groupRing_action}
+  Let $M$ be an abelian group, written multiplicatively, on which $G$ acts by group
+  automorphisms. For $x \in M$ and $\nu = \sum_{\sigma \in G} n_\sigma \sigma \in \ZZ[G]$, we set
+  \[
+    x^{\nu} = \prod_{\sigma \in G} \sigma(x)^{n_\sigma}.
+  \]
+  This makes $M$ a $\ZZ[G]$-module: $x^{\nu + \mu} = x^{\nu} x^{\mu}$,
+  $(x^{\nu})^{\mu} = x^{\nu\mu}$ and $(xy)^{\nu} = x^{\nu} y^{\nu}$. A $G$-equivariant group
+  homomorphism $\varphi : M \to M'$ satisfies $\varphi(x^{\nu}) = \varphi(x)^{\nu}$.
+
+  We apply this to $k^\times$, to the group of fractional ideals of $k$ and to the class group
+  $\mathrm{Cl}(k)$. The maps $x \mapsto (x)$ and $\mathfrak{a} \mapsto [\mathfrak{a}]$ are
+  $G$-equivariant. For $\nu = \Theta$, this is the notation $\mathfrak{a}^{\Theta}$ of
+  Section~\ref{sec:setting}.
+\end{definition}
+
+\begin{definition}
+  \label{def:si_cyclotomic_character}
+  The \emph{cyclotomic character} is the ring homomorphism
+  \[
+    \varepsilon : \ZZ[G] \to \ZZ/m\ZZ, \qquad \sigma_a \mapsto a.
+  \]
+\end{definition}
+
+\begin{lemma}
+  \label{lem:si_smul_stickelberger}
+  For all $c \in (\ZZ/m\ZZ)^\times$,
+  \[
+    \sigma_c \Theta = \sum_{t \in (\ZZ/m\ZZ)^\times} \langle ct \rangle\, \sigma_t^{-1}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  We have $\sigma_c \Theta = \sum_a \langle a \rangle\, \sigma_c \sigma_a^{-1}$. Substitute
+  $a = ct$, so that $\sigma_c \sigma_a^{-1} = \sigma_t^{-1}$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:si_eigen}
+  \uses{def:si_cyclotomic_character, lem:si_smul_stickelberger}
+  Let $\beta \in \ZZ[G]$ and let $e \in \ZZ$ be a representative of $\varepsilon(\beta)$. Then
+  \[
+    \beta\Theta - e\,\Theta \in m\,\ZZ[G].
+  \]
+  In other words, the image of $\Theta$ in $(\ZZ/m\ZZ)[G]$ is an eigenvector of $G$ for the
+  character $\sigma_a \mapsto a$.
+\end{lemma}
+
+\begin{proof}
+  Both sides are additive in $\beta$, and changing $e$ by a multiple of $m$ changes $e\,\Theta$
+  by an element of $m\ZZ[G]$. So we may assume that $\beta = \sigma_c$ and that $e$ is a
+  representative of $c$. By \ref{lem:si_smul_stickelberger}, the coefficient of $\sigma_t^{-1}$
+  in $\sigma_c\Theta - e\,\Theta$ is $\langle ct \rangle - e \langle t \rangle$, which is
+  divisible by $m$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:si_cyclotomic_character_eq_zero}
+  \uses{lem:si_eigen}
+  Let $\nu, \beta \in \ZZ[G]$ with $m\nu = \beta\Theta$. Then $\varepsilon(\beta) = 0$.
+\end{lemma}
+
+\begin{proof}
+  If $m = 1$, there is nothing to prove. Assume $m \geq 2$ and let $e$ be a representative of
+  $\varepsilon(\beta)$. By \ref{lem:si_eigen}, $e\,\Theta \in \beta\Theta + m\ZZ[G] = m\ZZ[G]$.
+  The coefficient of $\sigma_1^{-1}$ in $\Theta$ is $\langle 1 \rangle = 1$, so $m \mid e$.
+\end{proof}
+
+\begin{definition}
+  \label{def:si_stickelberger_ideal}
+  The \emph{Stickelberger ideal} of $k$ is
+  \[
+    I = \{\nu \in \ZZ[G] \;:\; m\nu = \beta\Theta \text{ for some } \beta \in \ZZ[G]\}.
+  \]
+  It is an ideal of $\ZZ[G]$, and it contains $\Theta$ (take $\beta = m$).
+\end{definition}
+
+\begin{remark}
+  With $\theta = \Theta/m \in \QQ[G]$ as in Washington, $I = \ZZ[G] \cap \theta\ZZ[G]$. The
+  definition above avoids $\QQ[G]$.
+\end{remark}
+
+\begin{lemma}
+  \label{lem:si_theta_c}
+  \uses{def:si_stickelberger_ideal, lem:si_smul_stickelberger}
+  Let $c$ be an integer coprime to $m$, and let
+  \[
+    \Theta_c = \sum_{t \in (\ZZ/m\ZZ)^\times}
+      \left\lfloor \frac{c \langle t \rangle}{m} \right\rfloor \sigma_t^{-1} \in \ZZ[G].
+  \]
+  Then $m\,\Theta_c = (c - \sigma_c)\,\Theta$. In particular $\Theta_c \in I$.
+\end{lemma}
+
+\begin{proof}
+  By \ref{lem:si_smul_stickelberger}, the coefficient of $\sigma_t^{-1}$ in
+  $(c - \sigma_c)\Theta$ is $c\langle t \rangle - \langle ct \rangle$. Since $\langle ct \rangle$
+  is the remainder of $c\langle t\rangle$ modulo $m$, this is
+  $m \lfloor c\langle t\rangle/m \rfloor$.
+\end{proof}
+
+\section{Products of Gauss sums}
+
+By \ref{lem:GaussSum_periodic}, the Gauss sum $g_{db}$ depends only on the class of $b$ modulo
+$m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
+
+\begin{definition}
+  \label{def:si_gamma}
+  \uses{def:gauss_sum_s, lem:GaussSum_periodic, lem:gaussSum_ne_zero}
+  For $\beta = \sum_{b} x_b \sigma_b \in \ZZ[G]$, we set
+  \[
+    \gamma(\beta) = \prod_{b \in (\ZZ/m\ZZ)^\times} g_{db}^{\,x_b} \in L^\times.
+  \]
+  The Gauss sums are nonzero by \ref{lem:gaussSum_ne_zero}. The map $\gamma$ is a group
+  homomorphism from $\ZZ[G]$ to $L^\times$, with $\gamma(\sigma_b) = g_{db}$ and
+  $\gamma(m) = g_d^m$.
+\end{definition}
+
+\begin{lemma}
+  \label{lem:si_gamma_galF}
+  \uses{def:si_gamma, lem:gal_gaussSum_eq_gaussSum, lem:GaussSum_periodic}
+  Let $\sigma \in \Gal(L/F)$ and let $c \in (\ZZ/m\ZZ)^\times$ be such that the restriction of
+  $\sigma$ to $k$ is $\sigma_c$. Then $\sigma(\gamma(\beta)) = \gamma(\sigma_c\beta)$ for all
+  $\beta \in \ZZ[G]$. In particular $\sigma(g_d) = g_{dc}$.
+\end{lemma}
+
+\begin{proof}
+  It suffices to treat $\beta = \sigma_b$. We have $\fn(\sigma) \equiv c \pmod m$, so
+  $db\,\fn(\sigma) \equiv dbc \pmod{q-1}$. By \ref{lem:gal_gaussSum_eq_gaussSum} and
+  \ref{lem:GaussSum_periodic}, $\sigma(g_{db}) = g_{db\fn(\sigma)} = g_{dbc}$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:si_gamma_galE}
+  \uses{lem:si_gamma_galF}
+  For all $\tau \in \Gal(L/E)$ and $\beta \in \ZZ[G]$, we have
+  $\tau(\gamma(\beta)) = \gamma(\beta)$.
+\end{lemma}
+
+\begin{proof}
+  The automorphism $\tau$ fixes $F$ and its restriction to $k$ is the identity. Apply
+  \ref{lem:si_gamma_galF} with $c = 1$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:si_gamma_galK}
+  \uses{def:si_gamma, def:si_cyclotomic_character, lem:gauss_sum_galois_action_K,
+        lem:orderOf_teichmuller}
+  Let $\tau \in \Gal(L/K)$ and $e \in (\ZZ/p\ZZ)^\times$ with $\tau(\zeta_p) = \zeta_p^e$, and
+  let $\xi = \om(e)^d$, an $m$-th root of unity. Then for all $\beta \in \ZZ[G]$,
+  \[
+    \tau(\gamma(\beta)) = \xi^{\varepsilon(\beta)} \cdot \gamma(\beta).
+  \]
+\end{lemma}
+
+\begin{proof}
+  We have $\xi^m = \om(e)^{q-1} = 1$ by \ref{lem:orderOf_teichmuller}, so
+  $\xi^{\varepsilon(\beta)}$ is well defined. Both sides are multiplicative in $\beta$, so it
+  suffices to treat $\beta = \sigma_b$. By \ref{lem:gauss_sum_galois_action_K},
+  $\tau(g_{db}) = \om(e)^{db} g_{db} = \xi^{b} g_{db}$.
+\end{proof}
+
+\begin{proposition}
+  \label{prop:si_descent}
+  \uses{lem:si_gamma_galE, lem:si_gamma_galK, lem:inf_eq}
+  Let $\beta \in \ZZ[G]$ with $\varepsilon(\beta) = 0$. Then $\gamma(\beta) \in k^\times$.
+\end{proposition}
+
+\begin{proof}
+  By \ref{lem:si_gamma_galK}, $\gamma(\beta)$ is fixed by $\Gal(L/K)$, and by
+  \ref{lem:si_gamma_galE} it is fixed by $\Gal(L/E)$. Hence
+  $\gamma(\beta) \in K \cap E$, which is $k$ by \ref{lem:inf_eq}.
+\end{proof}
+
+\section{The ideal of \texorpdfstring{$\gamma(\beta)$}{γ(β)}}
+
+\begin{lemma}
+  \label{lem:si_restrict_surjective}
+  \uses{lem:galFEquiv}
+  Every element of $G$ is the restriction to $k$ of an element of $\Gal(L/F)$.
+\end{lemma}
+
+\begin{proof}
+  By \ref{lem:galFEquiv}, restriction to $K$ is an isomorphism from $\Gal(L/F)$ to
+  $\Gal(K/\QQ)$, and restriction from $\Gal(K/\QQ)$ to $G = \Gal(k/\QQ)$ is surjective.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:si_gamma_pow_ideal}
+  \uses{def:si_gamma, def:si_groupRing_action, lem:si_gamma_galF, lem:si_restrict_surjective,
+        lem:gauss_sum_power_in_cyclotomic, lem:gauss_sum_factorization_cyclotomic}
+  For all $\beta \in \ZZ[G]$, we have the equality of fractional ideals of $L$
+  \[
+    \big(\gamma(\beta)\big)^m = \fp^{\beta\Theta}\,\cO_L.
+  \]
+\end{lemma}
+
+\begin{proof}
+  Both sides are multiplicative in $\beta$, so it suffices to treat $\beta = \sigma_c$. Let
+  $\Gamma \in \cO_k$ with $g_d^m = \Gamma$ (\ref{lem:gauss_sum_power_in_cyclotomic}), so that
+  $(\Gamma) = \fp^{\Theta}$ by \ref{lem:gauss_sum_factorization_cyclotomic}. By
+  \ref{lem:si_restrict_surjective}, choose $\sigma \in \Gal(L/F)$ whose restriction to $k$ is
+  $\sigma_c$. By \ref{lem:si_gamma_galF},
+  \[
+    g_{dc}^m = \sigma(g_d)^m = \sigma(\Gamma) = \sigma_c(\Gamma),
+  \]
+  and $(\sigma_c(\Gamma)) = \sigma_c(\fp^{\Theta}) = \fp^{\sigma_c\Theta}$ as ideals of $\cO_k$.
+\end{proof}
+
+\begin{proposition}
+  \label{prop:si_local}
+  \uses{lem:si_cyclotomic_character_eq_zero, prop:si_descent, lem:si_gamma_pow_ideal}
+  Let $\nu, \beta \in \ZZ[G]$ with $m\nu = \beta\Theta$. Then $\gamma(\beta) \in k^\times$ and
+  \[
+    \big(\gamma(\beta)\big) = \fp^{\nu}
+  \]
+  as fractional ideals of $k$.
+\end{proposition}
+
+\begin{proof}
+  By \ref{lem:si_cyclotomic_character_eq_zero}, $\varepsilon(\beta) = 0$, so
+  $\gamma(\beta) \in k^\times$ by \ref{prop:si_descent}. By \ref{lem:si_gamma_pow_ideal},
+  \[
+    \big(\gamma(\beta)\big)^m \cO_L = \fp^{\beta\Theta}\,\cO_L = \fp^{m\nu}\,\cO_L
+      = \big(\fp^{\nu}\big)^m \cO_L.
+  \]
+  Extension of fractional ideals from $k$ to $L$ is injective, so
+  $(\gamma(\beta))^m = (\fp^{\nu})^m$ as fractional ideals of $k$. The group of fractional
+  ideals of $k$ is torsion-free, hence $(\gamma(\beta)) = \fp^{\nu}$.
+\end{proof}
+
+\begin{remark}
+  The following special cases explain the classical statements.
+  \begin{itemize}
+    \item For $\beta = m$ and $\nu = \Theta$, we get $\gamma(\beta) = g_d^m$ and
+      \ref{lem:gauss_sum_factorization_cyclotomic}.
+    \item For $\beta = c - \sigma_c$ and $\nu = \Theta_c$ (\ref{lem:si_theta_c}), we get
+      $\gamma(\beta) = g_d^c / g_{dc}$.
+    \item For $a, b \in (\ZZ/m\ZZ)^\times$ with $a + b \in (\ZZ/m\ZZ)^\times$ and
+      $\beta = \sigma_a + \sigma_b - \sigma_{a+b}$, we get
+      $\gamma(\beta) = g_{da} g_{db} / g_{d(a+b)}$, which is the Jacobi sum
+      $J(\om^{-da}, \om^{-db})$.
+  \end{itemize}
+  In all cases, $\varepsilon(\beta) = 0$ says that the product of the characters attached to
+  the Gauss sums is trivial.
+\end{remark}
+
+\section{Stickelberger's theorem for the Stickelberger ideal}
+
+\begin{theorem}
+  \label{thm:si_principal}
+  \uses{prop:si_local, def:si_stickelberger_ideal, thm:stickelberger}
+  Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$, let $p$ be an odd prime with
+  $p \nmid m$ and let $\fp$ be a maximal ideal of $\cO_k$ above $p$. Then for every $\nu$ in
+  the Stickelberger ideal $I$ of $k$, the fractional ideal $\fp^{\nu}$ is principal.
+\end{theorem}
+
+\begin{proof}
+  This is the reduction used for \ref{thm:stickelberger} in the Stickelberger PR. Let $f$ be
+  the order of $p$ modulo $m$ and $q = p^f$. The field $L = \QQ(\zeta_{p(q-1)})$ contains a
+  subfield $k_0 = \QQ(\zeta_m)$, and an isomorphism $k_0 \cong k$ commutes with the action of
+  $\ZZ[G]$. So we may assume that $k = k_0$ is the subfield of $L$ of
+  Section~\ref{sec:setting}. Choose a maximal ideal $\fP$ of $\cO_L$ above $\fp$ and let
+  $P = \fP \cap \cO_K$. Write $m\nu = \beta\Theta$; then $\fp^{\nu} = (\gamma(\beta))$ by
+  \ref{prop:si_local}.
+\end{proof}
+
+\begin{theorem}
+  \label{thm:si_annihilates}
+  \uses{thm:si_principal, lem:class_coprime_rep, def:si_groupRing_action}
+  Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$. The Stickelberger ideal $I$ of $k$
+  annihilates the class group $\mathrm{Cl}(k)$: for every $\nu \in \ZZ[G]$ such that
+  $m\nu = \beta\Theta$ for some $\beta \in \ZZ[G]$, and every ideal class $c$,
+  \[
+    c^{\nu} = 1.
+  \]
+\end{theorem}
+
+\begin{proof}
+  By \ref{lem:class_coprime_rep}, choose an integral ideal $\mathfrak{b} \in c$ coprime to
+  $2m$. Every prime factor of $\mathfrak{b}$ lies above an odd prime not dividing $m$, so
+  \ref{thm:si_principal} applied to each prime factor shows that $\mathfrak{b}^{\nu}$ is
+  principal. Hence $c^{\nu} = [\mathfrak{b}^{\nu}] = 1$.
+\end{proof}
+
+\begin{corollary}
+  \label{cor:si_theta}
+  \uses{thm:si_annihilates, def:si_stickelberger_ideal}
+  The Stickelberger element $\Theta$ annihilates $\mathrm{Cl}(k)$. This recovers
+  \ref{cor:stickelberger_annihilates}.
+\end{corollary}
+
+\begin{proof}
+  Apply \ref{thm:si_annihilates} with $\nu = \Theta$ and $\beta = m$.
+\end{proof}
+
+\begin{corollary}
+  \label{cor:si_theta_c}
+  \uses{thm:si_annihilates, lem:si_theta_c}
+  Let $c$ be an integer coprime to $m$. Then $\Theta_c$ annihilates $\mathrm{Cl}(k)$: for every
+  ideal class $C$,
+  \[
+    \prod_{t \in (\ZZ/m\ZZ)^\times}
+      \sigma_t^{-1}(C)^{\lfloor c\langle t\rangle/m \rfloor} = 1.
+  \]
+\end{corollary}
+
+\begin{proof}
+  Apply \ref{thm:si_annihilates} with $\nu = \Theta_c$ and $\beta = c - \sigma_c$, using
+  \ref{lem:si_theta_c}.
+\end{proof}
+
+\chapter{Congruences for Bernoulli numbers}
+\label{chap:bernoulli}
+
+In this chapter, $p$ is an odd prime. There are no number fields: everything takes place in
+$\QQ$. We write $B_n$ for the $n$-th Bernoulli number, with $B_1 = -1/2$ (\texttt{bernoulli} in
+Mathlib), and $\ZZ_{(p)}$ for the ring of $p$-integral rational numbers, that is, the rational
+numbers whose denominator is not divisible by $p$ (\texttt{(Rat.padicValuation p).integer} in
+Mathlib). For $x, y \in \QQ$ and $r \geq 0$, we write $x \equiv y \pmod{p^r \ZZ_{(p)}}$ if
+$x - y \in p^r \ZZ_{(p)}$.
+
+\section{Results from Mathlib}
+
+\begin{theorem}[Faulhaber]
+  \label{thm:bc_faulhaber}
+  \lean{sum_range_pow}
+  \leanok
+  For all integers $N, n \geq 0$,
+  \[
+    \sum_{b=0}^{N-1} b^n = \sum_{i=0}^{n} B_i \binom{n+1}{i} \frac{N^{n+1-i}}{n+1}.
+  \]
+\end{theorem}
+
+\begin{lemma}
+  \label{lem:bc_bernoulli_odd}
+  \lean{bernoulli_eq_zero_of_odd}
+  \leanok
+  If $n$ is odd and $n > 1$, then $B_n = 0$.
+\end{lemma}
+
+\begin{theorem}[von Staudt-Clausen]
+  \label{thm:bc_vonStaudt}
+  \lean{Bernoulli.vonStaudt_clausen}
+  \leanok
+  For all $k \geq 0$,
+  \[
+    B_{2k} + \sum_{\substack{q \text{ prime} \\ (q-1) \mid 2k}} \frac{1}{q} \in \ZZ.
+  \]
+\end{theorem}
+
+\section{Power sums modulo \texorpdfstring{$p^2$}{p²}}
+
+\begin{lemma}
+  \label{lem:bc_bernoulli_integral}
+  \uses{thm:bc_vonStaudt}
+  \lean{Bernoulli.not_dvd_den_bernoulli_add_indicator'}
+  \leanok
+  Let $n \geq 0$ be an even integer with $(p-1) \nmid n$. Then $B_n \in \ZZ_{(p)}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  In \ref{thm:bc_vonStaudt} with $2k = n$, the prime $p$ does not occur in the sum since
+  $(p-1) \nmid n$, so every term $1/q$ of the sum is in $\ZZ_{(p)}$. Hence $B_n \in \ZZ_{(p)}$.
+
+  In Mathlib, this is also the private lemma
+  \texttt{Bernoulli.not\_dvd\_den\_bernoulli\_add\_indicator}, in the case where the indicator
+  vanishes.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:bc_pow_div}
+  \lean{Bernoulli.factorization_succ_le_sub_one', Bernoulli.pow_div_mem_pIntegrals'}
+  \leanok
+  Let $d \geq 2$ be an integer. Then $p^{d-1}/(d+1) \in \ZZ_{(p)}$.
+\end{lemma}
+
+\begin{proof}
+  \leanok
+  Since $p \geq 3$ and $d \geq 2$, we have $d + 1 \leq p^{d-1}$, so the $p$-adic valuation of
+  $d + 1$ is at most $d - 1$. In Mathlib, these are the private lemmas
+  \texttt{Bernoulli.factorization\_succ\_le\_sub\_one} and
+  \texttt{Bernoulli.pow\_div\_mem\_pIntegrals}.
+\end{proof}
+
+\begin{proposition}
+  \label{prop:bc_power_sum}
+  \uses{thm:bc_faulhaber, lem:bc_bernoulli_odd, lem:bc_bernoulli_integral, lem:bc_pow_div}
+  Let $n$ be an even integer with $2 \leq n \leq p - 1$. Then
+  \[
+    \sum_{b=1}^{p-1} b^n \equiv p\,B_n \pmod{p^2\,\ZZ_{(p)}}.
+  \]
+\end{proposition}
+
+\begin{proof}
+  By \ref{thm:bc_faulhaber} with $N = p$, and since $n \geq 1$,
+  \[
+    \sum_{b=1}^{p-1} b^n = \sum_{i=0}^{n} t_i, \qquad
+    t_i = B_i \binom{n+1}{i} \frac{p^{n+1-i}}{n+1}.
+  \]
+  The term $t_n$ is $p\,B_n$. We show that $t_i \in p^2\ZZ_{(p)}$ for $0 \leq i < n$. Write
+  $d = n - i \geq 1$. From $\binom{n+1}{i}/(n+1) = \binom{n}{i}/(d+1)$, we get
+  \[
+    t_i = B_i \binom{n}{i} \frac{p^{d+1}}{d+1}.
+  \]
+  \begin{itemize}
+    \item If $i$ is odd and $i \geq 3$, then $B_i = 0$ by \ref{lem:bc_bernoulli_odd}.
+    \item If $i = 1$, then $B_1 = -1/2$, $\binom{n}{1} = n = d + 1$ and $t_1 = -p^n/2$, which
+      is in $p^2\ZZ_{(p)}$ since $n \geq 2$ and $p$ is odd.
+    \item If $i$ is even, then $d$ is even, so $d \geq 2$. By \ref{lem:bc_pow_div},
+      $p^{d+1}/(d+1) = p^2 \cdot p^{d-1}/(d+1) \in p^2\ZZ_{(p)}$. Moreover $B_i \in \ZZ_{(p)}$:
+      this is clear for $i = 0$, and for $2 \leq i \leq n - 2 \leq p - 3$ we have
+      $(p-1) \nmid i$, so \ref{lem:bc_bernoulli_integral} applies.
+  \end{itemize}
+\end{proof}
+
+\section{The Voronoi congruence}
+
+\begin{definition}
+  \label{def:bc_voronoi_sum}
+  For integers $c$ and $n \geq 1$, we set
+  \[
+    S(c, n) = \sum_{b=1}^{p-1} b^{n-1} \left\lfloor \frac{cb}{p} \right\rfloor \in \ZZ.
+  \]
+\end{definition}
+
+\begin{lemma}
+  \label{lem:bc_voronoi_int}
+  \uses{def:bc_voronoi_sum}
+  Let $c$ be an integer with $p \nmid c$ and let $n \geq 1$. Then, in $\ZZ$,
+  \[
+    (c^n - 1) \sum_{b=1}^{p-1} b^n \equiv n\,p\,c^{n-1}\,S(c, n) \pmod{p^2}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  For $1 \leq b \leq p - 1$, write $cb = p\,q_b + r_b$ with $q_b = \lfloor cb/p \rfloor$ and
+  $0 \leq r_b < p$. Since $p \nmid cb$, we have $1 \leq r_b \leq p - 1$, and $b \mapsto r_b$ is
+  a permutation of $\{1, \ldots, p-1\}$, because it is multiplication by $c$ modulo $p$. By the
+  binomial theorem,
+  \[
+    (cb)^n = (r_b + p\,q_b)^n \equiv r_b^n + n\,p\,q_b\,r_b^{n-1} \pmod{p^2}.
+  \]
+  Since $r_b \equiv cb \pmod p$, we have
+  $p\,q_b\,r_b^{n-1} \equiv p\,q_b\,(cb)^{n-1} \pmod{p^2}$. Summing over $b$ and using
+  $\sum_b r_b^n = \sum_b b^n$ gives
+  \[
+    c^n \sum_{b=1}^{p-1} b^n \equiv \sum_{b=1}^{p-1} b^n
+      + n\,p\,c^{n-1} \sum_{b=1}^{p-1} b^{n-1} q_b \pmod{p^2}.
+  \]
+\end{proof}
+
+\begin{theorem}[Voronoi congruence]
+  \label{thm:bc_voronoi}
+  \uses{lem:bc_voronoi_int, prop:bc_power_sum}
+  Let $n$ be an even integer with $2 \leq n \leq p - 1$ and let $c$ be an integer with
+  $p \nmid c$. Then
+  \[
+    (c^n - 1)\,B_n \equiv n\,c^{n-1}\,S(c, n) \pmod{p\,\ZZ_{(p)}}.
+  \]
+\end{theorem}
+
+\begin{proof}
+  By \ref{prop:bc_power_sum}, $(c^n - 1)\sum_b b^n \equiv (c^n - 1)\,p\,B_n$ modulo
+  $p^2\ZZ_{(p)}$. With \ref{lem:bc_voronoi_int}, we get
+  $(c^n - 1)\,p\,B_n \equiv n\,p\,c^{n-1}\,S(c, n)$ modulo $p^2\ZZ_{(p)}$. Divide by $p$.
+\end{proof}
+
+\begin{corollary}
+  \label{cor:bc_dvd_num}
+  \uses{thm:bc_voronoi}
+  Let $n$ be an even integer with $2 \leq n \leq p - 3$, and let $c$ be an integer whose class
+  generates $(\ZZ/p\ZZ)^\times$. If $p$ divides $S(c, n)$, then $p$ divides the numerator of
+  $B_n$.
+\end{corollary}
+
+\begin{proof}
+  By \ref{thm:bc_voronoi}, $(c^n - 1) B_n \in p\,\ZZ_{(p)}$. Since $c$ has order $p - 1$ modulo
+  $p$ and $(p-1) \nmid n$, the integer $c^n - 1$ is not divisible by $p$, so it is a unit of
+  $\ZZ_{(p)}$. Hence $B_n \in p\,\ZZ_{(p)}$, that is, $p$ divides the numerator of $B_n$.
+\end{proof}
+
+\chapter{Herbrand's theorem}
+\label{chap:herbrand}
+
+In this chapter, $p$ is an odd prime, $K$ is a number field isomorphic to $\QQ(\zeta_p)$ and
+$G = \Gal(K/\QQ) \cong (\ZZ/p\ZZ)^\times$. For $a \in (\ZZ/p\ZZ)^\times$, $\sigma_a \in G$ is the
+element with $\sigma_a(\zeta_p) = \zeta_p^a$, and $\langle a \rangle \in \{1, \ldots, p-1\}$ is
+the representative of $a$.
+
+We apply Chapter~\ref{chap:stickelberger_ideal} with $m = p$ and $k = K$. The prime called $p$
+in that chapter is an auxiliary prime, which plays no role here.
+
+\section{Eigenclasses}
+
+\begin{definition}
+  \label{def:hb_eigenclass}
+  Let $i \geq 0$ be an integer. An \emph{eigenclass of exponent $i$} is an ideal class
+  $C \in \mathrm{Cl}(K)$ such that $C^p = 1$ and
+  \[
+    \sigma_a(C) = C^{\langle a \rangle^i} \qquad \text{for all } a \in (\ZZ/p\ZZ)^\times.
+  \]
+  Since $C^p = 1$, the class $C^{e}$ depends only on $e$ modulo $p$.
+\end{definition}
+
+\begin{lemma}
+  \label{lem:hb_inv_action}
+  \uses{def:hb_eigenclass}
+  Let $C$ be an eigenclass of exponent $i$ with $1 \leq i \leq p - 1$. Then for all
+  $t \in (\ZZ/p\ZZ)^\times$,
+  \[
+    \sigma_t^{-1}(C) = C^{\langle t \rangle^{p-1-i}}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  We have $\sigma_t^{-1} = \sigma_{t^{-1}}$, so
+  $\sigma_t^{-1}(C) = C^{\langle t^{-1} \rangle^i}$. By Fermat's little theorem,
+  $\langle t^{-1} \rangle^i \equiv \langle t \rangle^{p-1-i} \pmod p$, and $C^p = 1$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:hb_theta_c_action}
+  \uses{lem:hb_inv_action, lem:si_theta_c, def:si_groupRing_action, def:bc_voronoi_sum}
+  Let $C$ be an eigenclass of exponent $i$ with $1 \leq i \leq p - 1$, and let $c$ be an integer
+  with $p \nmid c$. Then
+  \[
+    C^{\Theta_c} = C^{S(c,\, p - i)}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  By definition of $\Theta_c$ (\ref{lem:si_theta_c}) and of the action of $\ZZ[G]$, and by
+  \ref{lem:hb_inv_action},
+  \[
+    C^{\Theta_c} = \prod_{t \in (\ZZ/p\ZZ)^\times}
+      \sigma_t^{-1}(C)^{\lfloor c\langle t\rangle/p \rfloor}
+    = \prod_{t=1}^{p-1} C^{\,t^{p-1-i} \lfloor ct/p \rfloor} = C^{S(c,\,p-i)}.
+  \]
+\end{proof}
+
+\begin{proposition}
+  \label{prop:hb_dvd_sum}
+  \uses{lem:hb_theta_c_action, cor:si_theta_c}
+  Let $C \neq 1$ be an eigenclass of exponent $i$ with $1 \leq i \leq p - 1$. Then $p$ divides
+  $S(c, p - i)$ for every integer $c$ with $p \nmid c$.
+\end{proposition}
+
+\begin{proof}
+  By \ref{cor:si_theta_c}, applied with $m = p$, we have $C^{\Theta_c} = 1$. So
+  $C^{S(c,\,p-i)} = 1$ by \ref{lem:hb_theta_c_action}. Since $C \neq 1$ and $C^p = 1$, the class
+  $C$ has order $p$, hence $p \mid S(c, p - i)$.
+\end{proof}
+
+\section{The theorem}
+
+\begin{theorem}[Herbrand]
+  \label{thm:herbrand}
+  \uses{prop:hb_dvd_sum, cor:bc_dvd_num, def:hb_eigenclass}
+  Let $i$ be an odd integer with $3 \leq i \leq p - 2$. Assume that there is an ideal class
+  $C \in \mathrm{Cl}(K)$ with $C \neq 1$, $C^p = 1$ and
+  $\sigma_a(C) = C^{\langle a \rangle^i}$ for all $a \in (\ZZ/p\ZZ)^\times$. Then $p$ divides
+  the numerator of the Bernoulli number $B_{p-i}$.
+\end{theorem}
+
+\begin{proof}
+  Let $n = p - i$. It is even, and $2 \leq n \leq p - 3$. Let $c$ be an integer whose class
+  generates the cyclic group $(\ZZ/p\ZZ)^\times$. By \ref{prop:hb_dvd_sum}, $p$ divides
+  $S(c, n)$. By \ref{cor:bc_dvd_num}, $p$ divides the numerator of $B_n$.
+\end{proof}
+
+\begin{remark}
+  Let $A$ be the $p$-part of $\mathrm{Cl}(K)$ and let $\om$ be the Teichmüller character of
+  $(\ZZ/p\ZZ)^\times$ with values in $\ZZ_p$. The eigenclasses of exponent $i$ are the elements
+  of order dividing $p$ of the component $A(\om^i) = \varepsilon_i A$, where
+  $\varepsilon_i = (p-1)^{-1}\sum_a \om^i(a)\sigma_a^{-1} \in \ZZ_p[G]$. Since $A(\om^i)$ is a
+  finite abelian $p$-group, it is nontrivial if and only if there is a nontrivial eigenclass of
+  exponent $i$. So \ref{thm:herbrand} is the usual statement: if $A(\om^i) \neq 0$, then
+  $p \mid B_{p-i}$. This equivalence is not part of the blueprint.
+\end{remark}
+
+\begin{remark}
+  For $i = 1$, the corollary \ref{cor:bc_dvd_num} does not apply, since $n = p - 1$. In that
+  case, the Stickelberger element $\Theta$ alone shows that every eigenclass of exponent $1$ is
+  trivial: this is the lemma \texttt{kw\_class\_trivial} of the SKW project.
+\end{remark}

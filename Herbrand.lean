@@ -6,3 +6,4 @@ Authors: Xavier Roblot
 module
 
 public import Herbrand.Basic
+public import Herbrand.Prereqs.Bernoulli

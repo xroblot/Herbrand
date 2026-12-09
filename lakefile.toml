@@ -9,8 +9,15 @@ leanOptions = [
   { name = "autoImplicit", value = false },
 ]
 
+[[require]]
+name = "checkdecls"
+git = "https://github.com/PatrickMassot/checkdecls.git"
+
 # Mathlib pinned on the Stickelberger showcase PR #46022 (branch xroblot:stickelberger).
 [[require]]
 name = "mathlib"
 git = "https://github.com/xroblot/mathlib4"
 rev = "bca4923d9e149f3f0f087d0534efd8bcd81dd5f8"
+
+[blueprint]
+lean_doc_url = "https://xroblot.github.io/Herbrand/docs/"

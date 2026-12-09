@@ -2,3 +2,14 @@
 .vscode/
 .DS_Store
 Herbrand/Sandbox.lean
+blueprint/web/
+blueprint/print/
+blueprint/src/*.aux
+blueprint/src/*.fls
+blueprint/src/*.log
+blueprint/src/*.out
+blueprint/src/*.synctex.gz
+blueprint/src/*.fdb_latexmk
+blueprint/src/*.xdv
+blueprint/src/*.paux
+blueprint/src/*.pdf

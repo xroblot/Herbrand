@@ -1,0 +1,56 @@
+name: Blueprint
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# Do not cancel runs on main, so that every commit gets a result.
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      # Also installs elan, which docgen-action assumes.
+      - name: Build project
+        uses: leanprover/lean-action@v1
+        with:
+          build: true
+          test: false
+          lint: false
+
+      # Every Pages deploy replaces the whole site. The API documentation is
+      # built on demand by api-docs.yml (it takes about two hours) and stored on
+      # the api-docs-latest release; it is only republished here.
+      - name: Restore published API documentation
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if gh release download api-docs-latest --pattern api-docs.tar.gz --clobber; then
+            mkdir -p docs
+            tar -xzf api-docs.tar.gz -C docs
+            rm api-docs.tar.gz
+            echo "Restored API documentation into docs/docs."
+          else
+            echo "No api-docs-latest release yet; publishing without API documentation."
+          fi
+
+      # Builds the blueprint (web and PDF), runs checkdecls, and deploys on pushes to main.
+      - name: Build and deploy blueprint
+        uses: leanprover-community/docgen-action@10db47458f91456d87804787d3dfcd914b9a19e3 # 2026-06-07
+        with:
+          api-docs: false
+          blueprint: true
+          homepage: docs

@@ -1,0 +1,67 @@
+# Rebuilds the Lean API documentation, on demand only (doc-gen4 takes about two
+# hours). To refresh it, push to the `api-docs` branch:
+#
+#     git push --force origin main:api-docs
+#
+# The documentation is stored as a tarball on the `api-docs-latest` release, and
+# the next push to main republishes it (see blueprint.yml). It cannot be deployed
+# from here: the github-pages environment only accepts main. workflow_dispatch
+# cannot be used either: docgen-action only builds API docs on push events.
+name: API documentation
+
+on:
+  push:
+    branches:
+      - api-docs
+
+permissions:
+  contents: write
+
+jobs:
+  build_api_docs:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Free disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: false
+          android: true
+          dotnet: false
+          haskell: false
+          large-packages: false
+          docker-images: false
+          swap-storage: false
+
+      - name: Checkout project
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Build project
+        uses: leanprover/lean-action@v1
+        with:
+          build: true
+          test: false
+          lint: false
+
+      - name: Build API documentation
+        uses: leanprover-community/docgen-action@10db47458f91456d87804787d3dfcd914b9a19e3 # 2026-06-07
+        with:
+          api-docs: true
+          blueprint: false
+          build-page: false
+          deploy: false
+          homepage: docs
+
+      - name: Archive the documentation onto the api-docs-latest release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          du -sh docs/docs
+          tar -czf api-docs.tar.gz -C docs docs
+          gh release create api-docs-latest \
+            --title "Latest API documentation" \
+            --notes "Lean API documentation, republished by blueprint.yml on every push to main. Rebuilt by pushing to the api-docs branch." \
+            || echo "Release already exists."
+          gh release upload api-docs-latest api-docs.tar.gz --clobber
