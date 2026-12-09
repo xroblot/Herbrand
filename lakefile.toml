@@ -1,0 +1,16 @@
+name = "Herbrand"
+version = "0.1.0"
+defaultTargets = ["Herbrand"]
+
+[[lean_lib]]
+name = "Herbrand"
+leanOptions = [
+  { name = "weak.linter.mathlibStandardSet", value = true },
+  { name = "autoImplicit", value = false },
+]
+
+# Mathlib pinned on the Stickelberger showcase PR #46022 (branch xroblot:stickelberger).
+[[require]]
+name = "mathlib"
+git = "https://github.com/xroblot/mathlib4"
+rev = "bca4923d9e149f3f0f087d0534efd8bcd81dd5f8"

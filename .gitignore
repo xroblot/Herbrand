@@ -1,0 +1,4 @@
+/.lake
+.vscode/
+.DS_Store
+Herbrand/Sandbox.lean
