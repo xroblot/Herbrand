@@ -25,6 +25,8 @@ jobs:
       - name: Build project
         uses: leanprover/lean-action@v1
         with:
+          # The Mathlib dependency is a fork, which lean-action does not detect.
+          use-mathlib-cache: true
           build: true
           test: false
           lint: false
