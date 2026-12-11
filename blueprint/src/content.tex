@@ -59,7 +59,9 @@ $\operatorname{tr}$ is the trace from $\cO_K/P$ to $\ZZ/p\ZZ$ (\texttt{AddChar.t
 \end{definition}
 
 Let $G = \Gal(k/\QQ) \cong (\ZZ/m\ZZ)^\times$. For $a \in (\ZZ/m\ZZ)^\times$, let
-$\sigma_a \in G$ denote the element with $\sigma_a(\zeta_m) = \zeta_m^a$, and let
+$\sigma_a \in G$ denote the element with $\sigma_a(\zeta_m) = \zeta_m^a$ (in Lean,
+$\sigma_a$ is \texttt{(galEquivZMod m k).symm a}, see
+\texttt{IsCyclotomicExtension.Rat.galEquivZMod}), and let
 $\langle a \rangle$ be the representative of $a$ in $\{0, \ldots, m-1\}$. The
 \emph{Stickelberger element} is
 \[
@@ -209,6 +211,11 @@ The statements of this section are proved in the Stickelberger PR. We do not rep
   \[
     \varepsilon : \ZZ[G] \to \ZZ/m\ZZ, \qquad \sigma_a \mapsto a.
   \]
+  In Lean, the map $\varepsilon$ is not a new declaration, since the names
+  \texttt{cyclotomicCharacter} and \texttt{modularCyclotomicCharacter} are already taken in
+  Mathlib: it is the linear extension (\texttt{MonoidAlgebra.lift}) to $\ZZ[G]$ of the character
+  $G \to (\ZZ/m\ZZ)^\times \to \ZZ/m\ZZ$ given by
+  \texttt{IsCyclotomicExtension.Rat.galEquivZMod m k}.
 \end{definition}
 
 \begin{lemma}
@@ -675,7 +682,11 @@ $x - y \in p^r \ZZ_{(p)}$.
 In this chapter, $p$ is an odd prime, $K$ is a number field isomorphic to $\QQ(\zeta_p)$ and
 $G = \Gal(K/\QQ) \cong (\ZZ/p\ZZ)^\times$. For $a \in (\ZZ/p\ZZ)^\times$, $\sigma_a \in G$ is the
 element with $\sigma_a(\zeta_p) = \zeta_p^a$, and $\langle a \rangle \in \{1, \ldots, p-1\}$ is
-the representative of $a$.
+the representative of $a$. As in Chapter~\ref{chap:stickelberger_ideal}, the element $\sigma_a$
+is given in Lean by the isomorphism \texttt{IsCyclotomicExtension.Rat.galEquivZMod p K}, so that
+the results of the Stickelberger PR apply directly. Mathlib's \texttt{modularCyclotomicCharacter}
+is the same map $\sigma_a \mapsto a$, but only as a homomorphism; the lemma
+\texttt{IsPrimitiveRoot.autToPow\_eq\_modularCyclotomicCharacter} relates the two if needed.
 
 We apply Chapter~\ref{chap:stickelberger_ideal} with $m = p$ and $k = K$. The prime called $p$
 in that chapter is an auxiliary prime, which plays no role here.
@@ -760,7 +771,10 @@ in that chapter is an auxiliary prime, which plays no role here.
 
 \begin{remark}
   Let $A$ be the $p$-part of $\mathrm{Cl}(K)$ and let $\om$ be the Teichmüller character of
-  $(\ZZ/p\ZZ)^\times$ with values in $\ZZ_p$. The eigenclasses of exponent $i$ are the elements
+  $(\ZZ/p\ZZ)^\times$ with values in $\ZZ_p$, seen on $G$ through $\sigma_a \mapsto a$. It is
+  not the character of the same name in Section~\ref{sec:setting}, which lives on a residue
+  field, nor Mathlib's $p$-adic \texttt{cyclotomicCharacter}, which needs all $p^k$-th roots of
+  unity and is trivial on $K$. The eigenclasses of exponent $i$ are the elements
   of order dividing $p$ of the component $A(\om^i) = \varepsilon_i A$, where
   $\varepsilon_i = (p-1)^{-1}\sum_a \om^i(a)\sigma_a^{-1} \in \ZZ_p[G]$. Since $A(\om^i)$ is a
   finite abelian $p$-group, it is nontrivial if and only if there is a nontrivial eigenclass of
