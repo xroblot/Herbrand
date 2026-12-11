@@ -24,6 +24,10 @@ jobs:
       # Also installs elan, which docgen-action assumes.
       - name: Build project
         uses: leanprover/lean-action@v1
+        env:
+          # Empty: lean-action then lets the cache client use its default lookup (master, then the
+          # fork at the pinned commit). Its own default URL has no fork artifacts.
+          MATHLIB_CACHE_GET_URL: ""
         with:
           # The Mathlib dependency is a fork, which lean-action does not detect.
           use-mathlib-cache: true
