@@ -1,10 +1,23 @@
-# Herbrand
+# Proof of Herbrand's theorem
 
-A (mostly) human formalization in Lean 4 / Mathlib of Herbrand's theorem on the class group of `ℚ(ζ_p)`.
+A (mostly) human formalization in Lean 4 / Mathlib of Herbrand's theorem on the class group of
+`ℚ(ζ_p)`.
 
-Let `p` be an odd prime and `i` an odd integer with `3 ≤ i ≤ p - 2`. If the `ω^i`-component of
-the `p`-part of the class group of `ℚ(ζ_p)` is nontrivial, where `ω` is the Teichmüller
-character, then `p` divides the numerator of the Bernoulli number `B_{p-i}`.
+## The theorem
+
+Let `p` be an odd prime, let `K = ℚ(ζ_p)` and let `A` be the `p`-part of its class group. The
+Galois group `G = Gal(K/ℚ)` is isomorphic to `(ℤ/pℤ)ˣ` and acts on `A`, so `A` splits into
+components `A(ω^i)` along the powers of the Teichmüller character `ω`.
+
+**Theorem (Herbrand, 1932).** Let `i` be an odd integer with `3 ≤ i ≤ p - 2`. If the component
+`A(ω^i)` is nontrivial, then `p` divides the numerator of the Bernoulli number `B_{p-i}`.
+
+The theorem refines one direction of Kummer's criterion: if `p` divides the class number of
+`ℚ(ζ_p)`, then `p` divides the numerator of one of `B_2, B_4, …, B_{p-3}`. Herbrand's theorem says
+which Bernoulli number is responsible for each component. The converse, that `p ∣ B_{p-i}` forces
+`A(ω^i) ≠ 0`, is Ribet's theorem (1976) and is not part of this project.
+
+The [blueprint](https://xroblot.github.io/Herbrand/blueprint/) gives the details of the proof.
 
 ## Links
 
@@ -16,8 +29,7 @@ character, then `p` divides the numerator of the Bernoulli number `B_{p-i}`.
 ## Status
 
 The project is starting. It builds on Stickelberger's theorem, from the Mathlib pull request
-[#46022](https://github.com/leanprover-community/mathlib4/pull/46022): Mathlib is pinned on
-that branch until it is merged.
+[#46022](https://github.com/leanprover-community/mathlib4/pull/46022).
 
 ## License
 
