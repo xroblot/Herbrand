@@ -44,17 +44,16 @@ theorem lift_galEquivZMod_apply (β : ℤ[Gal(k/ℚ)]) :
     ← Equiv.sum_comp (galEquivZMod m k).toEquiv.symm]
   simp
 
-theorem dvd_single_mul_stickelbergerElement_sub (c : (ZMod m)ˣ) :
-    (m : ℤ[Gal(k/ℚ)]) ∣ σ[c, 1] * stickelbergerElement k m -
-      c.val.val * stickelbergerElement k m := by
+theorem dvd_single_sub_natCast_mul_stickelbergerElement (c : (ZMod m)ˣ) :
+    (m : ℤ[Gal(k/ℚ)]) ∣ (σ[c, 1] - c.val.val) * stickelbergerElement k m := by
   classical
-  rw [stickelbergerElement_def]
+  rw [sub_mul, stickelbergerElement_def]
   nth_rewrite 1 [← Equiv.sum_comp (Equiv.mulLeft c)]
   simp_rw [Equiv.coe_mulLeft, Finset.mul_sum, MonoidAlgebra.single_mul_single, ← map_mul,
     mul_inv, mul_inv_cancel_left, one_mul, ← Finset.sum_sub_distrib,
     MonoidAlgebra.natCast_def, MonoidAlgebra.single_mul_single, one_mul, ← MonoidAlgebra.single_sub]
   refine MonoidAlgebra.single_one_dvd_iff_dvd_coeff.mpr fun b ↦ ?_
-  obtain ⟨t, rfl⟩ : ∃ t, b = (galEquivZMod m k).symm t⁻¹ := ⟨(galEquivZMod m k b)⁻¹, by simp⟩
+  obtain ⟨c, rfl⟩ : ∃ c, b = (galEquivZMod m k).symm c⁻¹ := ⟨(galEquivZMod m k b)⁻¹, by simp⟩
   simp [MonoidAlgebra.coeff_sum, MonoidAlgebra.coeff_single, Finsupp.single_apply,
     ← ZMod.intCast_eq_intCast_iff_dvd_sub]
 
@@ -67,16 +66,32 @@ theorem single_mul_stickelbergerElement (c : (ZMod m)ˣ) (a : ℤ) :
   simp [stickelbergerElement_def, Finset.mul_sum, mul_comm]
 
 /-- The image of `θ` in `(ZMod m)[G]` is an eigenvector of `G` for the cyclotomic character:
-if `e` represents `ε β`, then `m` divides `β θ - e θ` in `ℤ[G]`. -/
-theorem dvd_mul_stickelbergerElement_sub_intCast_mul (β : ℤ[Gal(k/ℚ)]) (e : ℤ)
-    (he : e = ε β) :
-    (m : ℤ[Gal(k/ℚ)]) ∣
-      β * stickelbergerElement k m - e * stickelbergerElement k m := by
-  -- Math proof:
-  -- Both sides are additive in `β`, and changing `e` by a multiple of `m` changes `e θ` by a
-  -- multiple of `m`. So we may assume `β = σ[c, 1]` and `e = ⟨c⟩`, and we conclude by
-  -- `dvd_single_mul_stickelbergerElement_sub`.
-  sorry
+if `e` represents `ε β`, then `m` divides `(β - e) θ` in `ℤ[G]`. -/
+theorem dvd_sub_intCast_mul_stickelbergerElement (β : ℤ[Gal(k/ℚ)]) (e : ℤ) (he : e = ε β) :
+    (m : ℤ[Gal(k/ℚ)]) ∣ (β - e) * stickelbergerElement k m := by
+  have : IsAbelianGalois ℚ k := IsCyclotomicExtension.isAbelianGalois {m} ℚ k
+  induction β using MonoidAlgebra.induction_linear generalizing e with
+  | zero =>
+    rw [map_zero, ZMod.intCast_zmod_eq_zero_iff_dvd] at he
+    rw [zero_sub, neg_mul, dvd_neg]
+    exact dvd_mul_of_dvd_left (Int.cast_dvd_cast _ _ he) _
+  | add x y hx hy =>
+    replace hx := hx (ε x).cast (ZMod.intCast_zmod_cast (ε x))
+    replace hy := hy (ε y).cast (ZMod.intCast_zmod_cast (ε y))
+    rw [← dvd_sub_right (dvd_add hx hy), ← add_mul, ← sub_mul, ← add_sub_add_comm, ← sub_add,
+      sub_sub_cancel_left, neg_add_eq_sub, ← Int.cast_add, ← Int.cast_sub]
+    refine dvd_mul_of_dvd_left (Int.cast_dvd_cast _ _ ?_) _
+    simp [← ZMod.intCast_eq_intCast_iff_dvd_sub, he]
+  | single a r =>
+    obtain ⟨c, rfl⟩ : ∃ c, a = (galEquivZMod m k).symm c := ⟨(galEquivZMod m k a), by simp⟩
+    calc
+      _ ∣ r * ((σ[c, 1] - c.val.val) * stickelbergerElement k m)
+            + (r * c.val.cast - e.cast : ℤ) * stickelbergerElement k m := ?_
+      _ = (σ[c, r] - e) * stickelbergerElement k m := ?_
+    · refine dvd_add (dvd_mul_of_dvd_right ?_ _) (dvd_mul_of_dvd_left (Int.cast_dvd_cast _ _ ?_) _)
+      · exact dvd_single_sub_natCast_mul_stickelbergerElement k m c
+      · simp [← ZMod.intCast_eq_intCast_iff_dvd_sub, he]
+    · simp [← mul_assoc, ← add_mul, mul_sub, MonoidAlgebra.intCast_def]
 
 /-- If `m ν = β θ` in `ℤ[G]`, then `ε β = 0`. -/
 theorem lift_galEquivZMod_eq_zero_of_natCast_mul_eq (ν β : ℤ[Gal(k/ℚ)])
@@ -84,7 +99,7 @@ theorem lift_galEquivZMod_eq_zero_of_natCast_mul_eq (ν β : ℤ[Gal(k/ℚ)])
     ε β = 0 := by
   -- Math proof:
   -- If `m = 1`, there is nothing to prove. Otherwise let `e : ℤ` represent `ε β`. By
-  -- `dvd_mul_stickelbergerElement_sub_intCast_mul`, `m` divides `β θ - e θ = m ν - e θ`, hence `m`
+  -- `dvd_sub_intCast_mul_stickelbergerElement`, `m` divides `(β - e) θ = m ν - e θ`, hence `m`
   -- divides `e θ`. The coefficient of `σ[1, 1] = 1` in `e θ` is `e * ⟨1⟩ = e`, so `m ∣ e`,
   -- that is `ε β = 0`.
   sorry

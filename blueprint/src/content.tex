@@ -257,7 +257,7 @@ from \ref{lem:si_smul_stickelberger}.
 
 \begin{lemma}
   \label{lem:si_eigen_single}
-  \lean{Stickelberger.dvd_single_mul_stickelbergerElement_sub}
+  \lean{Stickelberger.dvd_single_sub_natCast_mul_stickelbergerElement}
   \leanok
   \uses{def:stickelberger_element}
   For all $c \in (\ZZ/m\ZZ)^\times$, we have $\sigma_c\Theta - \langle c \rangle\,\Theta \in
@@ -273,17 +273,19 @@ from \ref{lem:si_smul_stickelberger}.
 
 \begin{lemma}
   \label{lem:si_eigen}
-  \lean{Stickelberger.dvd_mul_stickelbergerElement_sub_intCast_mul}
+  \lean{Stickelberger.dvd_sub_intCast_mul_stickelbergerElement}
+  \leanok
   \uses{def:si_cyclotomic_character, lem:si_eigen_single}
   Let $\beta \in \ZZ[G]$ and let $e \in \ZZ$ be a representative of $\varepsilon(\beta)$. Then
   \[
-    \beta\Theta - e\,\Theta \in m\,\ZZ[G].
+    (\beta - e)\,\Theta \in m\,\ZZ[G].
   \]
   In other words, the image of $\Theta$ in $(\ZZ/m\ZZ)[G]$ is an eigenvector of $G$ for the
   character $\sigma_a \mapsto a$.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   Both sides are additive in $\beta$, and changing $e$ by a multiple of $m$ changes $e\,\Theta$
   by an element of $m\ZZ[G]$. So we may assume that $\beta = \sigma_c$ and that $e$ is a
   representative of $c$, and we conclude by \ref{lem:si_eigen_single}.
