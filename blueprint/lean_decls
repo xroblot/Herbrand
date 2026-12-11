@@ -1,4 +1,5 @@
 Stickelberger.gaussSum
+Stickelberger.stickelbergerElement
 MulChar.orderOf_teichmuller
 Stickelberger.gaussSum_add_of_dvd
 Stickelberger.gaussSum_ne_zero
@@ -11,6 +12,11 @@ Stickelberger.span_singleton_eq_prod_of_gaussSum_pow_eq
 Stickelberger.isPrincipal_prod_smul_pow_of_coprime
 ClassGroup.exists_mk0_eq_and_isCoprime
 stickelberger_theorem
+pow_stickelbergerElement_eq_one
+MonoidAlgebra.pow_def
+MonoidAlgebra.pow_add
+MonoidAlgebra.pow_mul
+MonoidAlgebra.mul_pow
 sum_range_pow
 bernoulli_eq_zero_of_odd
 Bernoulli.vonStaudt_clausen

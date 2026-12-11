@@ -62,11 +62,18 @@ Let $G = \Gal(k/\QQ) \cong (\ZZ/m\ZZ)^\times$. For $a \in (\ZZ/m\ZZ)^\times$, le
 $\sigma_a \in G$ denote the element with $\sigma_a(\zeta_m) = \zeta_m^a$ (in Lean,
 $\sigma_a$ is \texttt{(galEquivZMod m k).symm a}, see
 \texttt{IsCyclotomicExtension.Rat.galEquivZMod}), and let
-$\langle a \rangle$ be the representative of $a$ in $\{0, \ldots, m-1\}$. The
-\emph{Stickelberger element} is
-\[
-  \Theta = \sum_{a \in (\ZZ/m\ZZ)^\times} \langle a \rangle\, \sigma_a^{-1} \in \ZZ[G].
-\]
+$\langle a \rangle$ be the representative of $a$ in $\{0, \ldots, m-1\}$.
+
+\begin{definition}
+  \label{def:stickelberger_element}
+  \lean{Stickelberger.stickelbergerElement}
+  \leanok
+  The \emph{Stickelberger element} is
+  \[
+    \Theta = \sum_{a \in (\ZZ/m\ZZ)^\times} \langle a \rangle\, \sigma_a^{-1} \in \ZZ[G].
+  \]
+\end{definition}
+
 For a fractional ideal $\mathfrak{a}$ of $k$, we write
 $\mathfrak{a}^{\Theta} = \prod_{a \in (\ZZ/m\ZZ)^\times}
 \sigma_a^{-1}(\mathfrak{a})^{\langle a \rangle}$.
@@ -176,8 +183,8 @@ The statements of this section are proved in the Stickelberger PR. We do not rep
 
 \begin{corollary}
   \label{cor:stickelberger_annihilates}
-  \uses{thm:stickelberger, lem:class_coprime_rep}
-  \lean{stickelberger_theorem}
+  \uses{def:stickelberger_element, thm:stickelberger, lem:class_coprime_rep}
+  \lean{stickelberger_theorem, pow_stickelbergerElement_eq_one}
   \leanok
   Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$. The Stickelberger element $\Theta$
   annihilates the ideal class group $\mathrm{Cl}(k)$: for every ideal class $c$,
@@ -190,6 +197,7 @@ The statements of this section are proved in the Stickelberger PR. We do not rep
 
 \begin{definition}
   \label{def:si_groupRing_action}
+  \lean{MonoidAlgebra.pow_def, MonoidAlgebra.pow_add, MonoidAlgebra.pow_mul, MonoidAlgebra.mul_pow}
   Let $M$ be an abelian group, written multiplicatively, on which $G$ acts by group
   automorphisms. For $x \in M$ and $\nu = \sum_{\sigma \in G} n_\sigma \sigma \in \ZZ[G]$, we set
   \[
