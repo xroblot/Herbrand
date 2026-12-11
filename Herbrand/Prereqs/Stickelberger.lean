@@ -38,6 +38,15 @@ theorem stickelbergerElement_def (k : Type*) [Field k] [NumberField k] (m : ℕ)
       ∑ a : (ZMod m)ˣ, MonoidAlgebra.single ((galEquivZMod m k).symm a⁻¹) (a.val.val : ℤ) := by
   simp [stickelbergerElement]
 
+@[simp]
+theorem coeff_stickelbergerElement (k : Type*) [Field k] [NumberField k] (m : ℕ) [NeZero m]
+    [IsCyclotomicExtension {m} ℚ k] (g : Gal(k/ℚ)) :
+    (stickelbergerElement k m).coeff g = ((galEquivZMod m k g)⁻¹).val.val := by
+  classical
+  obtain ⟨t, rfl⟩ := (galEquivZMod m k).symm.surjective g
+  rw [stickelbergerElement_def, ← Equiv.sum_comp (Equiv.inv _)]
+  simp [MonoidAlgebra.coeff_sum, MonoidAlgebra.coeff_single, Finsupp.single_apply]
+
 /-- The Stickelberger element annihilates the class group. -/
 theorem _root_.pow_stickelbergerElement_eq_one (k : Type*) [Field k] [NumberField k] (m : ℕ)
     [NeZero m] [IsCyclotomicExtension {m} ℚ k] (C : ClassGroup (𝓞 k)) :

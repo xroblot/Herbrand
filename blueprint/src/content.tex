@@ -197,7 +197,7 @@ The statements of this section are proved in the Stickelberger PR. We do not rep
 
 The rest of the chapter needs two facts about $\Theta$ in $\ZZ[G]$:
 \begin{itemize}
-  \item if $m\nu = \beta\Theta$, then $\varepsilon(\beta) = 0$
+  \item $\beta\Theta \in m\ZZ[G]$ if and only if $\varepsilon(\beta) = 0$
     (\ref{lem:si_cyclotomic_character_eq_zero}), used in \ref{prop:si_local} to descend
     $\gamma(\beta)$ to $k$;
   \item $m\Theta_c = (c - \sigma_c)\Theta$ (\ref{lem:si_theta_c}), used in
@@ -293,15 +293,20 @@ from \ref{lem:si_smul_stickelberger}.
 
 \begin{lemma}
   \label{lem:si_cyclotomic_character_eq_zero}
-  \lean{Stickelberger.lift_galEquivZMod_eq_zero_of_natCast_mul_eq}
+  \lean{Stickelberger.lift_galEquivZMod_eq_zero_iff_dvd}
+  \leanok
   \uses{lem:si_eigen}
-  Let $\nu, \beta \in \ZZ[G]$ with $m\nu = \beta\Theta$. Then $\varepsilon(\beta) = 0$.
+  Let $\beta \in \ZZ[G]$. Then $\varepsilon(\beta) = 0$ if and only if
+  $\beta\Theta \in m\,\ZZ[G]$.
 \end{lemma}
 
 \begin{proof}
-  If $m = 1$, there is nothing to prove. Assume $m \geq 2$ and let $e$ be a representative of
-  $\varepsilon(\beta)$. By \ref{lem:si_eigen}, $e\,\Theta \in \beta\Theta + m\ZZ[G] = m\ZZ[G]$.
-  The coefficient of $\sigma_1^{-1}$ in $\Theta$ is $\langle 1 \rangle = 1$, so $m \mid e$.
+  \leanok
+  If $\varepsilon(\beta) = 0$, apply \ref{lem:si_eigen} with $e = 0$. Conversely, assume
+  $\beta\Theta \in m\ZZ[G]$. If $m = 1$, there is nothing to prove. Assume $m \geq 2$ and let $e$
+  be a representative of $\varepsilon(\beta)$. By \ref{lem:si_eigen},
+  $e\,\Theta \in \beta\Theta + m\ZZ[G] = m\ZZ[G]$. The coefficient of $\sigma_1^{-1}$ in $\Theta$
+  is $\langle 1 \rangle = 1$, so $m \mid e$.
 \end{proof}
 
 \begin{definition}

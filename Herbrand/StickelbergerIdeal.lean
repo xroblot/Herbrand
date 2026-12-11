@@ -93,15 +93,22 @@ theorem dvd_sub_intCast_mul_stickelbergerElement (β : ℤ[Gal(k/ℚ)]) (e : ℤ
       · simp [← ZMod.intCast_eq_intCast_iff_dvd_sub, he]
     · simp [← mul_assoc, ← add_mul, mul_sub, MonoidAlgebra.intCast_def]
 
-/-- If `m ν = β θ` in `ℤ[G]`, then `ε β = 0`. -/
-theorem lift_galEquivZMod_eq_zero_of_natCast_mul_eq (ν β : ℤ[Gal(k/ℚ)])
-    (h : (m : ℤ[Gal(k/ℚ)]) * ν = β * stickelbergerElement k m) :
-    ε β = 0 := by
-  -- Math proof:
-  -- If `m = 1`, there is nothing to prove. Otherwise let `e : ℤ` represent `ε β`. By
-  -- `dvd_sub_intCast_mul_stickelbergerElement`, `m` divides `(β - e) θ = m ν - e θ`, hence `m`
-  -- divides `e θ`. The coefficient of `σ[1, 1] = 1` in `e θ` is `e * ⟨1⟩ = e`, so `m ∣ e`,
-  -- that is `ε β = 0`.
-  sorry
+/-- `m` divides `β θ` in `ℤ[G]` if and only if `ε β = 0`. -/
+theorem lift_galEquivZMod_eq_zero_iff_dvd (β : ℤ[Gal(k/ℚ)]) :
+    ε β = 0 ↔ (m : ℤ[Gal(k/ℚ)]) ∣ β * stickelbergerElement k m := by
+  classical
+  refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
+  · simpa using dvd_sub_intCast_mul_stickelbergerElement k m β 0 (by rw [Int.cast_zero, h])
+  · obtain rfl | hm : m = 1 ∨ 1 < m := eq_or_lt_of_le' NeZero.one_le
+    · exact Subsingleton.eq_zero _
+    · have : Fact (1 < m) := ⟨hm⟩
+      have h' := dvd_sub h (dvd_sub_intCast_mul_stickelbergerElement k m β (ε β).cast (by simp))
+      rw [sub_mul, sub_sub_self, MonoidAlgebra.natCast_def,
+        MonoidAlgebra.single_one_dvd_iff_dvd_coeff] at h'
+      specialize h' 1
+      rwa [← zsmul_eq_mul, MonoidAlgebra.coeff_smul, Finsupp.coe_smul, Pi.smul_apply,
+        coeff_stickelbergerElement, map_one, inv_one, Units.val_one, Int.zsmul_eq_mul,
+        ← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_mul, ZMod.intCast_zmod_cast, ZMod.val_one,
+        Int.cast_natCast, Nat.cast_one, mul_one] at h'
 
 end Stickelberger
