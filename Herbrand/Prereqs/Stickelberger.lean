@@ -32,6 +32,12 @@ noncomputable def stickelbergerElement (k : Type*) [Field k] [NumberField k] (m 
     [IsCyclotomicExtension {m} ℚ k] : MonoidAlgebra ℤ Gal(k/ℚ) :=
   ∑ a : (ZMod m)ˣ, MonoidAlgebra.single ((galEquivZMod m k).symm a)⁻¹ (a.val.val : ℤ)
 
+theorem stickelbergerElement_def (k : Type*) [Field k] [NumberField k] (m : ℕ) [NeZero m]
+    [IsCyclotomicExtension {m} ℚ k] :
+    stickelbergerElement k m =
+      ∑ a : (ZMod m)ˣ, MonoidAlgebra.single ((galEquivZMod m k).symm a⁻¹) (a.val.val : ℤ) := by
+  simp [stickelbergerElement]
+
 /-- The Stickelberger element annihilates the class group. -/
 theorem _root_.pow_stickelbergerElement_eq_one (k : Type*) [Field k] [NumberField k] (m : ℕ)
     [NeZero m] [IsCyclotomicExtension {m} ℚ k] (C : ClassGroup (𝓞 k)) :

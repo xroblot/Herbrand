@@ -17,6 +17,11 @@ MonoidAlgebra.pow_def
 MonoidAlgebra.pow_add
 MonoidAlgebra.pow_mul
 MonoidAlgebra.mul_pow
+Stickelberger.lift_galEquivZMod_apply
+Stickelberger.single_mul_stickelbergerElement
+Stickelberger.dvd_single_mul_stickelbergerElement_sub
+Stickelberger.dvd_mul_stickelbergerElement_sub_intCast_mul
+Stickelberger.lift_galEquivZMod_eq_zero_of_natCast_mul_eq
 sum_range_pow
 bernoulli_eq_zero_of_odd
 Bernoulli.vonStaudt_clausen
