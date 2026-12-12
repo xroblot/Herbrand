@@ -37,6 +37,7 @@ local notation3 "ε" => MonoidAlgebra.lift ℤ (ZMod m) Gal(k/ℚ)
 -- The element `r σ_a` of `ℤ[G]`, for `a : (ZMod m)ˣ` and `r : ℤ`.
 local notation3 "σ[" a ", " r "]" => MonoidAlgebra.single ((galEquivZMod m k).symm a) (r : ℤ)
 
+variable {k} in
 /-- The cyclotomic character of `∑ r_a σ_a` is `∑ r_a a`. -/
 theorem lift_galEquivZMod_apply (β : ℤ[Gal(k/ℚ)]) :
     ε β = ∑ a : (ZMod m)ˣ, (β.coeff ((galEquivZMod m k).symm a) : ZMod m) * a := by
@@ -44,6 +45,7 @@ theorem lift_galEquivZMod_apply (β : ℤ[Gal(k/ℚ)]) :
     ← Equiv.sum_comp (galEquivZMod m k).toEquiv.symm]
   simp
 
+variable {m} in
 theorem dvd_single_sub_natCast_mul_stickelbergerElement (a : (ZMod m)ˣ) :
     (m : ℤ[Gal(k/ℚ)]) ∣ (σ[a, 1] - a.val.val) * stickelbergerElement k m := by
   classical
@@ -57,6 +59,7 @@ theorem dvd_single_sub_natCast_mul_stickelbergerElement (a : (ZMod m)ˣ) :
   simp [MonoidAlgebra.coeff_sum, MonoidAlgebra.coeff_single, Finsupp.single_apply,
     ← ZMod.intCast_eq_intCast_iff_dvd_sub]
 
+variable {m} in
 /-- The product of `r σ_a` and the Stickelberger element `Θ` is `r ∑_b ⟨a b⟩ σ_b⁻¹`. -/
 theorem single_mul_stickelbergerElement (a : (ZMod m)ˣ) (r : ℤ) :
     σ[a, r] * stickelbergerElement k m = r • ∑ b : (ZMod m)ˣ, σ[b⁻¹, (a * b).val.val] := by
@@ -65,9 +68,10 @@ theorem single_mul_stickelbergerElement (a : (ZMod m)ˣ) (r : ℤ) :
   rw [← Equiv.sum_comp (Equiv.mulLeft a⁻¹), Algebra.smul_mul_assoc]
   simp [stickelbergerElement_def, Finset.mul_sum, mul_comm]
 
+variable {k m} in
 /-- The image of `Θ` in `(ZMod m)[G]` is an eigenvector of `G` for the cyclotomic character:
 if `r` represents `ε β`, then `m` divides `(β - r) Θ` in `ℤ[G]`. -/
-theorem dvd_sub_intCast_mul_stickelbergerElement (β : ℤ[Gal(k/ℚ)]) (r : ℤ) (hr : r = ε β) :
+theorem dvd_sub_intCast_mul_stickelbergerElement {β : ℤ[Gal(k/ℚ)]} {r : ℤ} (hr : r = ε β) :
     (m : ℤ[Gal(k/ℚ)]) ∣ (β - r) * stickelbergerElement k m := by
   have : IsAbelianGalois ℚ k := IsCyclotomicExtension.isAbelianGalois {m} ℚ k
   induction β using MonoidAlgebra.induction_linear generalizing r with
@@ -76,8 +80,8 @@ theorem dvd_sub_intCast_mul_stickelbergerElement (β : ℤ[Gal(k/ℚ)]) (r : ℤ
     rw [zero_sub, neg_mul, dvd_neg]
     exact dvd_mul_of_dvd_left (Int.cast_dvd_cast _ _ hr) _
   | add β₁ β₂ h₁ h₂ =>
-    replace h₁ := h₁ (ε β₁).cast (ZMod.intCast_zmod_cast (ε β₁))
-    replace h₂ := h₂ (ε β₂).cast (ZMod.intCast_zmod_cast (ε β₂))
+    replace h₁ := h₁ (ZMod.intCast_zmod_cast (ε β₁))
+    replace h₂ := h₂ (ZMod.intCast_zmod_cast (ε β₂))
     rw [← dvd_sub_right (dvd_add h₁ h₂), ← add_mul, ← sub_mul, ← add_sub_add_comm, ← sub_add,
       sub_sub_cancel_left, neg_add_eq_sub, ← Int.cast_add, ← Int.cast_sub]
     refine dvd_mul_of_dvd_left (Int.cast_dvd_cast _ _ ?_) _
@@ -89,19 +93,20 @@ theorem dvd_sub_intCast_mul_stickelbergerElement (β : ℤ[Gal(k/ℚ)]) (r : ℤ
             + (s * a.val.cast - r.cast : ℤ) * stickelbergerElement k m := ?_
       _ = (σ[a, s] - r) * stickelbergerElement k m := ?_
     · refine dvd_add (dvd_mul_of_dvd_right ?_ _) (dvd_mul_of_dvd_left (Int.cast_dvd_cast _ _ ?_) _)
-      · exact dvd_single_sub_natCast_mul_stickelbergerElement k m a
+      · exact dvd_single_sub_natCast_mul_stickelbergerElement k a
       · simp [← ZMod.intCast_eq_intCast_iff_dvd_sub, hr]
     · simp [← mul_assoc, ← add_mul, mul_sub, MonoidAlgebra.intCast_def]
 
+variable {k} in
 /-- `m` divides `β Θ` in `ℤ[G]` if and only if `ε β = 0`. -/
 theorem lift_galEquivZMod_eq_zero_iff_dvd (β : ℤ[Gal(k/ℚ)]) :
     ε β = 0 ↔ (m : ℤ[Gal(k/ℚ)]) ∣ β * stickelbergerElement k m := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
-  · simpa using dvd_sub_intCast_mul_stickelbergerElement k m β 0 (by rw [Int.cast_zero, h])
+  · simpa using dvd_sub_intCast_mul_stickelbergerElement (Int.cast_zero.trans h.symm)
   · obtain rfl | hm : m = 1 ∨ 1 < m := eq_or_lt_of_le' NeZero.one_le
     · exact Subsingleton.eq_zero _
     · have : Fact (1 < m) := ⟨hm⟩
-      have h' := dvd_sub h (dvd_sub_intCast_mul_stickelbergerElement k m β (ε β).cast (by simp))
+      have h' := dvd_sub h (dvd_sub_intCast_mul_stickelbergerElement (ZMod.intCast_zmod_cast (ε β)))
       rw [sub_mul, sub_sub_self, MonoidAlgebra.natCast_def,
         MonoidAlgebra.single_one_dvd_iff_dvd_coeff] at h'
       specialize h' 1
@@ -115,6 +120,7 @@ theorem lift_galEquivZMod_eq_zero_iff_dvd (β : ℤ[Gal(k/ℚ)]) :
 noncomputable def stickelbergerIdeal : Ideal ℤ[Gal(k/ℚ)] :=
   (Ideal.span {stickelbergerElement k m}).colon {(m : ℤ[Gal(k/ℚ)])}
 
+variable {k} in
 theorem mem_stickelbergerIdeal (ν : ℤ[Gal(k/ℚ)]) :
     ν ∈ stickelbergerIdeal k m ↔ ∃ β, m * ν = β * stickelbergerElement k m := by
   have : IsAbelianGalois ℚ k := IsCyclotomicExtension.isAbelianGalois {m} ℚ k
@@ -133,10 +139,9 @@ noncomputable def stickelbergerElementSmooth (c : ℤ) : ℤ[Gal(k/ℚ)] :=
 theorem stickelbergerElementSmooth_def (c : ℤ) :
     stickelbergerElementSmooth k m c = ∑ a : (ZMod m)ˣ, σ[a⁻¹, c * a.val.val / m] := rfl
 
-theorem natCast_mul_stickelbergerElementSmooth (c : ℤ) (a : (ZMod m)ˣ)
-    (ha : a = (c : ZMod m)) :
+variable {m} in
+theorem natCast_mul_stickelbergerElementSmooth {c : ℤ} {a : (ZMod m)ˣ} (ha : a = (c : ZMod m)) :
     m * stickelbergerElementSmooth k m c = (c - σ[a, 1]) * stickelbergerElement k m := by
-  classical
   simp_rw [sub_mul, single_mul_stickelbergerElement, one_smul, stickelbergerElement_def,
     stickelbergerElementSmooth_def, Finset.mul_sum, ← Finset.sum_sub_distrib]
   rw [← sub_eq_zero, ← Finset.sum_sub_distrib, ← Equiv.sum_comp (Equiv.inv _)]
@@ -147,12 +152,11 @@ theorem natCast_mul_stickelbergerElementSmooth (c : ℤ) (a : (ZMod m)ˣ)
     by simp, ZMod.val_intCast, Int.emod_def, Int.cast_id]
   ring
 
-theorem stickelbergerElementSmooth_mem_stickelbergerIdeal (c : ℤ) (a : (ZMod m)ˣ)
-    (hc : (c : ZMod m) = a) :
+variable {m} in
+theorem stickelbergerElementSmooth_mem_stickelbergerIdeal {c : ℤ} (hc : IsCoprime c m) :
     stickelbergerElementSmooth k m c ∈ stickelbergerIdeal k m := by
-  -- Math proof:
-  -- By `mem_stickelbergerIdeal` and `natCast_mul_stickelbergerElementSmooth`, with
-  -- `β = c - σ[a, 1]`.
-  sorry
+  obtain ⟨a, ha⟩ := (ZMod.isUnit_intCast_iff_isCoprime c m).mpr hc.symm
+  exact (mem_stickelbergerIdeal _ _).mpr ⟨c - σ[a, 1],
+    natCast_mul_stickelbergerElementSmooth _ ha⟩
 
 end Stickelberger
