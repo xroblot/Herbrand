@@ -43,7 +43,7 @@ theorem coeff_stickelbergerElement (k : Type*) [Field k] [NumberField k] (m : �
     [IsCyclotomicExtension {m} ℚ k] (g : Gal(k/ℚ)) :
     (stickelbergerElement k m).coeff g = ((galEquivZMod m k g)⁻¹).val.val := by
   classical
-  obtain ⟨t, rfl⟩ := (galEquivZMod m k).symm.surjective g
+  obtain ⟨a, rfl⟩ := (galEquivZMod m k).symm.surjective g
   rw [stickelbergerElement_def, ← Equiv.sum_comp (Equiv.inv _)]
   simp [MonoidAlgebra.coeff_sum, MonoidAlgebra.coeff_single, Finsupp.single_apply]
 

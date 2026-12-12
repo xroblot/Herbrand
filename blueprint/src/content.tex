@@ -243,16 +243,17 @@ from \ref{lem:si_smul_stickelberger}.
   \label{lem:si_smul_stickelberger}
   \lean{Stickelberger.single_mul_stickelbergerElement}
   \leanok
-  For all $c \in (\ZZ/m\ZZ)^\times$,
+  For all $a \in (\ZZ/m\ZZ)^\times$,
   \[
-    \sigma_c \Theta = \sum_{t \in (\ZZ/m\ZZ)^\times} \langle ct \rangle\, \sigma_t^{-1}.
+    \sigma_a \Theta = \sum_{b \in (\ZZ/m\ZZ)^\times} \langle ab \rangle\, \sigma_b^{-1}.
   \]
 \end{lemma}
 
 \begin{proof}
   \leanok
-  We have $\sigma_c \Theta = \sum_a \langle a \rangle\, \sigma_c \sigma_a^{-1}$. Substitute
-  $a = ct$, so that $\sigma_c \sigma_a^{-1} = \sigma_t^{-1}$.
+  Reindex the sum $\Theta = \sum_b \langle b \rangle\, \sigma_b^{-1}$ by $b \mapsto ab$: we get
+  $\sigma_a \Theta = \sum_b \langle ab \rangle\, \sigma_a \sigma_{ab}^{-1}$, and
+  $\sigma_a \sigma_{ab}^{-1} = \sigma_b^{-1}$.
 \end{proof}
 
 \begin{lemma}
@@ -260,15 +261,15 @@ from \ref{lem:si_smul_stickelberger}.
   \lean{Stickelberger.dvd_single_sub_natCast_mul_stickelbergerElement}
   \leanok
   \uses{def:stickelberger_element}
-  For all $c \in (\ZZ/m\ZZ)^\times$, we have $\sigma_c\Theta - \langle c \rangle\,\Theta \in
+  For all $a \in (\ZZ/m\ZZ)^\times$, we have $\sigma_a\Theta - \langle a \rangle\,\Theta \in
   m\,\ZZ[G]$.
 \end{lemma}
 
 \begin{proof}
   \leanok
-  Substituting $a = ct$ in $\sigma_c\Theta = \sum_a \langle a \rangle\, \sigma_c\sigma_a^{-1}$,
-  the coefficient of $\sigma_t^{-1}$ in $\sigma_c\Theta - \langle c \rangle\,\Theta$ is
-  $\langle ct \rangle - \langle c \rangle \langle t \rangle$, which is divisible by $m$.
+  Reindexing as in \ref{lem:si_smul_stickelberger}, the coefficient of $\sigma_b^{-1}$ in
+  $\sigma_a\Theta - \langle a \rangle\,\Theta$ is
+  $\langle ab \rangle - \langle a \rangle \langle b \rangle$, which is divisible by $m$.
 \end{proof}
 
 \begin{lemma}
@@ -276,9 +277,9 @@ from \ref{lem:si_smul_stickelberger}.
   \lean{Stickelberger.dvd_sub_intCast_mul_stickelbergerElement}
   \leanok
   \uses{def:si_cyclotomic_character, lem:si_eigen_single}
-  Let $\beta \in \ZZ[G]$ and let $e \in \ZZ$ be a representative of $\varepsilon(\beta)$. Then
+  Let $\beta \in \ZZ[G]$ and let $r \in \ZZ$ be a representative of $\varepsilon(\beta)$. Then
   \[
-    (\beta - e)\,\Theta \in m\,\ZZ[G].
+    (\beta - r)\,\Theta \in m\,\ZZ[G].
   \]
   In other words, the image of $\Theta$ in $(\ZZ/m\ZZ)[G]$ is an eigenvector of $G$ for the
   character $\sigma_a \mapsto a$.
@@ -286,9 +287,9 @@ from \ref{lem:si_smul_stickelberger}.
 
 \begin{proof}
   \leanok
-  Both sides are additive in $\beta$, and changing $e$ by a multiple of $m$ changes $e\,\Theta$
-  by an element of $m\ZZ[G]$. So we may assume that $\beta = \sigma_c$ and that $e$ is a
-  representative of $c$, and we conclude by \ref{lem:si_eigen_single}.
+  Both sides are additive in $\beta$, and changing $r$ by a multiple of $m$ changes $r\,\Theta$
+  by an element of $m\ZZ[G]$. So we may assume that $\beta = \sigma_a$ and that $r$ is a
+  representative of $a$, and we conclude by \ref{lem:si_eigen_single}.
 \end{proof}
 
 \begin{lemma}
@@ -302,15 +303,17 @@ from \ref{lem:si_smul_stickelberger}.
 
 \begin{proof}
   \leanok
-  If $\varepsilon(\beta) = 0$, apply \ref{lem:si_eigen} with $e = 0$. Conversely, assume
-  $\beta\Theta \in m\ZZ[G]$. If $m = 1$, there is nothing to prove. Assume $m \geq 2$ and let $e$
+  If $\varepsilon(\beta) = 0$, apply \ref{lem:si_eigen} with $r = 0$. Conversely, assume
+  $\beta\Theta \in m\ZZ[G]$. If $m = 1$, there is nothing to prove. Assume $m \geq 2$ and let $r$
   be a representative of $\varepsilon(\beta)$. By \ref{lem:si_eigen},
-  $e\,\Theta \in \beta\Theta + m\ZZ[G] = m\ZZ[G]$. The coefficient of $\sigma_1^{-1}$ in $\Theta$
-  is $\langle 1 \rangle = 1$, so $m \mid e$.
+  $r\,\Theta \in \beta\Theta + m\ZZ[G] = m\ZZ[G]$. The coefficient of $\sigma_1^{-1}$ in $\Theta$
+  is $\langle 1 \rangle = 1$, so $m \mid r$.
 \end{proof}
 
 \begin{definition}
   \label{def:si_stickelberger_ideal}
+  \lean{Stickelberger.stickelbergerIdeal, Stickelberger.mem_stickelbergerIdeal}
+  \leanok
   The \emph{Stickelberger ideal} of $k$ is
   \[
     I = \{\nu \in \ZZ[G] \;:\; m\nu = \beta\Theta \text{ for some } \beta \in \ZZ[G]\}.
@@ -325,20 +328,24 @@ from \ref{lem:si_smul_stickelberger}.
 
 \begin{lemma}
   \label{lem:si_theta_c}
+  \lean{Stickelberger.stickelbergerElementSmooth,
+    Stickelberger.natCast_mul_stickelbergerElementSmooth,
+    Stickelberger.stickelbergerElementSmooth_mem_stickelbergerIdeal}
+  \leanok
   \uses{def:si_stickelberger_ideal, lem:si_smul_stickelberger}
   Let $c$ be an integer coprime to $m$, and let
   \[
-    \Theta_c = \sum_{t \in (\ZZ/m\ZZ)^\times}
-      \left\lfloor \frac{c \langle t \rangle}{m} \right\rfloor \sigma_t^{-1} \in \ZZ[G].
+    \Theta_c = \sum_{a \in (\ZZ/m\ZZ)^\times}
+      \left\lfloor \frac{c \langle a \rangle}{m} \right\rfloor \sigma_a^{-1} \in \ZZ[G].
   \]
   Then $m\,\Theta_c = (c - \sigma_c)\,\Theta$. In particular $\Theta_c \in I$.
 \end{lemma}
 
 \begin{proof}
-  By \ref{lem:si_smul_stickelberger}, the coefficient of $\sigma_t^{-1}$ in
-  $(c - \sigma_c)\Theta$ is $c\langle t \rangle - \langle ct \rangle$. Since $\langle ct \rangle$
-  is the remainder of $c\langle t\rangle$ modulo $m$, this is
-  $m \lfloor c\langle t\rangle/m \rfloor$.
+  By \ref{lem:si_smul_stickelberger}, the coefficient of $\sigma_a^{-1}$ in
+  $(c - \sigma_c)\Theta$ is $c\langle a \rangle - \langle ca \rangle$. Since $\langle ca \rangle$
+  is the remainder of $c\langle a\rangle$ modulo $m$, this is
+  $m \lfloor c\langle a\rangle/m \rfloor$.
 \end{proof}
 
 \section{Products of Gauss sums}
