@@ -27,6 +27,9 @@ Stickelberger.mem_stickelbergerIdeal
 Stickelberger.stickelbergerElementSmooth
 Stickelberger.natCast_mul_stickelbergerElementSmooth
 Stickelberger.stickelbergerElementSmooth_mem_stickelbergerIdeal
+Stickelberger.prodGaussSum
+Stickelberger.prodGaussSum_add
+Stickelberger.prodGaussSum_single
 sum_range_pow
 bernoulli_eq_zero_of_odd
 Bernoulli.vonStaudt_clausen
