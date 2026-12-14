@@ -109,7 +109,7 @@ The statements of this section are proved in the Stickelberger PR. We do not rep
 
 \begin{lemma}
   \label{lem:galFEquiv}
-  \lean{Stickelberger.restrictGalEquivZMod}
+  \lean{Stickelberger.galToZModUnits}
   \leanok
   Restriction to $K$ induces an isomorphism $\Gal(L/F) \cong \Gal(K/\QQ) \cong
   (\ZZ/(q-1)\ZZ)^\times$. For $\sigma \in \Gal(L/F)$, we denote by
@@ -120,7 +120,7 @@ The statements of this section are proved in the Stickelberger PR. We do not rep
 \begin{lemma}
   \label{lem:gal_gaussSum_eq_gaussSum}
   \uses{def:gauss_sum_s, lem:galFEquiv}
-  \lean{Stickelberger.smul_gaussSum_eq_mul_restrictGalEquivZMod}
+  \lean{Stickelberger.smul_gaussSum_eq_mul_galToZModUnits}
   \leanok
   For all $\sigma \in \Gal(L/F)$ and $a \in \ZZ$,
   \[

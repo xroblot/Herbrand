@@ -52,6 +52,6 @@ theorem _root_.pow_stickelbergerElement_eq_one (k : Type*) [Field k] [NumberFiel
     [NeZero m] [IsCyclotomicExtension {m} ℚ k] (C : ClassGroup (𝓞 k)) :
     C ^ stickelbergerElement k m = 1 := by
   simp_rw [stickelbergerElement, MonoidAlgebra.pow_sum (Group.isUnit C), MonoidAlgebra.pow_single]
-  exact_mod_cast stickelberger_theorem k m C
+  exact_mod_cast stickelberger_theorem m C
 
 end Stickelberger

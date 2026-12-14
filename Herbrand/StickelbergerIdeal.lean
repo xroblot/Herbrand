@@ -169,8 +169,9 @@ open Ideal
 
 variable {p : ℕ} [Fact p.Prime] (n m d : ℕ) [NeZero n] [NeZero m]
 
-variable {L : Type*} [Field L] [NumberField L] {K F : IntermediateField ℚ L}
-  [IsCyclotomicExtension {n} ℚ K] {k : IntermediateField ℚ L} [IsCyclotomicExtension {m} ℚ k]
+variable {F K L : Type*} [Field F] [NumberField F] [Field K] [NumberField K] [Field L]
+  [NumberField L] [Algebra F L] [Algebra K L] [IsCyclotomicExtension {n} ℚ K]
+  {k : Type*} [Field k] [NumberField k] [IsCyclotomicExtension {m} ℚ k]
 
 variable (P : Ideal (𝓞 K)) [P.HasTeichmullerLift n] [NeZero p] [NeZero P] [CharP (𝓞 K ⧸ P) p]
   [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})]
@@ -182,51 +183,52 @@ local notation3 "ε" => MonoidAlgebra.lift ℤ (ZMod m) Gal(k/ℚ)
 
 local notation3 "σ[" a ", " r "]" => MonoidAlgebra.single ((galEquivZMod m k).symm a) (r : ℤ)
 
+variable (L) in
 /-- The product of Gauss sums `γ(β) = ∏_b g_{d ⟨b⟩} ^ r_b` for `β = ∑ r_b σ_b`. -/
 noncomputable def prodGaussSum (β : ℤ[Gal(k/ℚ)]) : L :=
   ∏ b : (ZMod m)ˣ,
-    (Stickelberger.gaussSum n P hζ (d * b.val.val) : L) ^ β.coeff ((galEquivZMod m k).symm b)
+    (Stickelberger.gaussSum n L P hζ (d * b.val.val) : L) ^ β.coeff ((galEquivZMod m k).symm b)
 
 theorem prodGaussSum_add (β₁ β₂ : ℤ[Gal(k/ℚ)]) :
-    prodGaussSum n m d P hζ (β₁ + β₂) =
-      prodGaussSum n m d P hζ β₁ * prodGaussSum n m d P hζ β₂ := by
+    prodGaussSum n m d L P hζ (β₁ + β₂) =
+      prodGaussSum n m d L P hζ β₁ * prodGaussSum n m d L P hζ β₂ := by
   rw [prodGaussSum, prodGaussSum, prodGaussSum, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun b _ ↦ ?_
   rw [MonoidAlgebra.coeff_add, Finsupp.add_apply, zpow_add₀]
-  simpa using gaussSum_ne_zero _
+  exact RingOfIntegers.coe_ne_zero_iff.mpr (gaussSum_ne_zero _)
 
-omit [Fact (Nat.Prime p)] [NeZero n] [IsCyclotomicExtension {n} ℚ K] [P.IsMaximal]
-  [P.LiesOver (span {(p : ℤ)})] in
+omit [Fact (Nat.Prime p)] [NeZero n] [NumberField F] [NumberField L] [IsCyclotomicExtension {n} ℚ K]
+  [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
 theorem prodGaussSum_single (b : (ZMod m)ˣ) (r : ℤ) :
-    prodGaussSum n m d P hζ σ[b, r] =
-      (Stickelberger.gaussSum n P hζ (d * b.val.val) : L) ^ r := by
+    prodGaussSum n m d L P hζ σ[b, r] =
+      (Stickelberger.gaussSum n L P hζ (d * b.val.val) : L) ^ r := by
   rw [prodGaussSum, MonoidAlgebra.coeff_single, Finset.prod_eq_single b _ (by simp),
     Finsupp.single_eq_same]
   exact fun a _ hab ↦ by rw [Finsupp.single_eq_of_ne (by simp [hab]), zpow_zero]
 
 variable [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L]
-  [IsCyclotomicExtension {p} ℚ F]
+  [IsCyclotomicExtension {p} ℚ F] [Algebra k L]
 
 variable {n m d} in
 theorem prodGaussSum_galF_single [Normal ℚ k] (hmd : n = m * d) (σ : Gal(L/F)) {a : (ZMod m)ˣ}
     (hσ : galEquivZMod m k ((σ.restrictScalars ℚ).restrictNormal k) = a) (b : (ZMod m)ˣ) (r : ℤ) :
-    σ (prodGaussSum n m d P hζ σ[b, r]) = prodGaussSum n m d P hζ σ[a * b, r] := by
+    σ (prodGaussSum n m d L P hζ σ[b, r]) = prodGaussSum n m d L P hζ σ[a * b, r] := by
   rw [prodGaussSum_single, map_zpow₀, ← AlgEquiv.smul_def, ← RingOfIntegers.coe_smul',
-    smul_gaussSum_eq_mul_restrictGalEquivZMod, prodGaussSum_single, ← hσ]
+    smul_gaussSum_eq_mul_galToZModUnits, prodGaussSum_single, ← hσ]
   congr 2
   refine gaussSum_congr ?_
   sorry
   -- Math proof:
   -- By `prodGaussSum_single`, this is `σ (g_{d ⟨b⟩}) ^ r = g_{d ⟨a b⟩} ^ r`. By
-  -- `smul_gaussSum_eq_mul_restrictGalEquivZMod`, `σ (g_{d ⟨b⟩}) = g_{d ⟨b⟩ 𝔫(σ)}`. Since `σ` acts
+  -- `smul_gaussSum_eq_mul_galToZModUnits`, `σ (g_{d ⟨b⟩}) = g_{d ⟨b⟩ 𝔫(σ)}`. Since `σ` acts
   -- on `μ_m ⊆ k` through its restriction `σ_a` (`hσ`), and on `μ_n ⊆ K` through `𝔫(σ)`
-  -- (`restrictGalEquivZMod_apply_of_pow_eq`), we get `𝔫(σ) ≡ a mod m`. So
+  -- (`galToZModUnits_apply_algebraMap_of_pow_eq`), we get `𝔫(σ) ≡ a mod m`. So
   -- `d ⟨b⟩ 𝔫(σ) ≡ d ⟨a b⟩ mod n = m d`, and `gaussSum_congr` concludes.
 
 variable {n m d} in
 theorem prodGaussSum_galF [Normal ℚ k] (hmd : n = m * d) (σ : Gal(L/F)) {a : (ZMod m)ˣ}
     (hσ : galEquivZMod m k ((σ.restrictScalars ℚ).restrictNormal k) = a) (β : ℤ[Gal(k/ℚ)]) :
-    σ (prodGaussSum n m d P hζ β) = prodGaussSum n m d P hζ (σ[a, 1] * β) := by
+    σ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ (σ[a, 1] * β) := by
 
   -- Math proof:
   -- Induction on `β` (`MonoidAlgebra.induction_on`): both sides are additive in `β`
@@ -235,10 +237,10 @@ theorem prodGaussSum_galF [Normal ℚ k] (hmd : n = m * d) (σ : Gal(L/F)) {a : 
   sorry
 
 variable {n m d} in
-theorem prodGaussSum_galE (hmd : n = m * d) (E : IntermediateField ℚ L)
+theorem prodGaussSum_galE (hmd : n = m * d) {E : Type*} [Field E] [CharZero E] [Algebra E L]
     [IsCyclotomicExtension {m * p} ℚ E] [Algebra F E] [IsScalarTower F E L] (τ : Gal(L/E))
     (β : ℤ[Gal(k/ℚ)]) :
-    τ (prodGaussSum n m d P hζ β) = prodGaussSum n m d P hζ β := by
+    τ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ β := by
   -- Math proof:
   -- `τ` fixes `F` and restricts to the identity of `k`: apply `prodGaussSum_galF` with `a = 1`.
   sorry
@@ -248,9 +250,9 @@ theorem prodGaussSum_galK (hmd : n = m * d) (τ : Gal(L/K))
     (e : (ZMod p)ˣ)
     (hτ : τ • algebraMap (𝓞 F) (𝓞 L) ζ = algebraMap (𝓞 F) (𝓞 L) ζ ^ e.val.val)
     (β : ℤ[Gal(k/ℚ)]) :
-    τ (prodGaussSum n m d P hζ β) =
+    τ (prodGaussSum n m d L P hζ β) =
       (algebraMap (𝓞 K) L (MulChar.teichmuller P n (e.map (ZMod.castHom dvd_rfl (𝓞 K ⧸ P))).val)) ^
-        (d * (ε β).val) * prodGaussSum n m d P hζ β := by
+        (d * (ε β).val) * prodGaussSum n m d L P hζ β := by
   -- Math proof:
   -- Both sides are multiplicative in `β`, so take `β = σ_b`. By `smul_gaussSum_eq_mul_gaussSum`,
   -- `τ (g_{d ⟨b⟩}) = ω(e) ^ (d ⟨b⟩) g_{d ⟨b⟩}`. Since `ω(e) ^ (m d) = 1`
@@ -261,7 +263,7 @@ theorem prodGaussSum_galK (hmd : n = m * d) (τ : Gal(L/K))
 variable {n m d} in
 theorem prodGaussSum_mem (hmd : n = m * d) {β : ℤ[Gal(k/ℚ)]}
     (hβ : ε β = 0) :
-    prodGaussSum n m d P hζ β ∈ k := by
+    prodGaussSum n m d L P hζ β ∈ (algebraMap k L).range := by
   -- Math proof:
   -- By `prodGaussSum_galK`, `γ(β)` is fixed by `Gal(L/K)`, and by `prodGaussSum_galE` with
   -- `E = ℚ(μ_(m p))` it is fixed by `Gal(L/E)`. So it lies in `K ⊓ E = k`
