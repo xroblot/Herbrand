@@ -30,6 +30,9 @@ Stickelberger.stickelbergerElementSmooth_mem_stickelbergerIdeal
 Stickelberger.prodGaussSum
 Stickelberger.prodGaussSum_add
 Stickelberger.prodGaussSum_single
+Stickelberger.prodGaussSum_galF
+Stickelberger.prodGaussSum_galF_single
+Stickelberger.prodGaussSum_galE
 sum_range_pow
 bernoulli_eq_zero_of_odd
 Bernoulli.vonStaudt_clausen

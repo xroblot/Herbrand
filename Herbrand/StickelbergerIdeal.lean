@@ -7,6 +7,7 @@ module
 
 public import Herbrand.Prereqs.MonoidAlgebra
 public import Herbrand.Prereqs.MulDistribMulAction
+public import Herbrand.Prereqs.Normal
 public import Herbrand.Prereqs.Stickelberger
 
 /-!
@@ -112,7 +113,7 @@ theorem lift_galEquivZMod_eq_zero_iff_dvd (β : ℤ[Gal(k/ℚ)]) :
       rw [sub_mul, sub_sub_self, MonoidAlgebra.natCast_def,
         MonoidAlgebra.single_one_dvd_iff_dvd_coeff] at h'
       specialize h' 1
-      rwa [← zsmul_eq_mul, MonoidAlgebra.coeff_smul, Finsupp.coe_smul, Pi.smul_apply,
+      rwa [← zsmul_eq_mul, MonoidAlgebra.coeff_smul, FunLike.coe_smul, Pi.smul_apply,
         coeff_stickelbergerElement, map_one, inv_one, Units.val_one, Int.zsmul_eq_mul,
         ← ZMod.intCast_zmod_eq_zero_iff_dvd, Int.cast_mul, ZMod.intCast_zmod_cast, ZMod.val_one,
         Int.cast_natCast, Nat.cast_one, mul_one] at h'
@@ -189,12 +190,19 @@ noncomputable def prodGaussSum (β : ℤ[Gal(k/ℚ)]) : L :=
   ∏ b : (ZMod m)ˣ,
     (Stickelberger.gaussSum n L P hζ (d * b.val.val) : L) ^ β.coeff ((galEquivZMod m k).symm b)
 
+omit [Fact (Nat.Prime p)] [NeZero n] [NumberField F] [NumberField L]
+  [IsCyclotomicExtension {n} ℚ K] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
+@[simp]
+theorem prodGaussSum_zero :
+    prodGaussSum n m d L P hζ (0 : ℤ[Gal(k/ℚ)]) = 1 := by
+  simp [prodGaussSum]
+
 theorem prodGaussSum_add (β₁ β₂ : ℤ[Gal(k/ℚ)]) :
     prodGaussSum n m d L P hζ (β₁ + β₂) =
       prodGaussSum n m d L P hζ β₁ * prodGaussSum n m d L P hζ β₂ := by
   rw [prodGaussSum, prodGaussSum, prodGaussSum, ← Finset.prod_mul_distrib]
   refine Finset.prod_congr rfl fun b _ ↦ ?_
-  rw [MonoidAlgebra.coeff_add, Finsupp.add_apply, zpow_add₀]
+  rw [MonoidAlgebra.coeff_add, add_apply, zpow_add₀]
   exact RingOfIntegers.coe_ne_zero_iff.mpr (gaussSum_ne_zero _)
 
 omit [Fact (Nat.Prime p)] [NeZero n] [NumberField F] [NumberField L] [IsCyclotomicExtension {n} ℚ K]
@@ -209,41 +217,42 @@ theorem prodGaussSum_single (b : (ZMod m)ˣ) (r : ℤ) :
 variable [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L]
   [IsCyclotomicExtension {p} ℚ F] [Algebra k L]
 
+omit [Fact (Nat.Prime p)] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
 variable {n m d} in
 theorem prodGaussSum_galF_single [Normal ℚ k] (hmd : n = m * d) (σ : Gal(L/F)) {a : (ZMod m)ˣ}
     (hσ : galEquivZMod m k ((σ.restrictScalars ℚ).restrictNormal k) = a) (b : (ZMod m)ˣ) (r : ℤ) :
     σ (prodGaussSum n m d L P hζ σ[b, r]) = prodGaussSum n m d L P hζ σ[a * b, r] := by
+  have : IsGalois ℚ k := isGalois {m} ℚ k
   rw [prodGaussSum_single, map_zpow₀, ← AlgEquiv.smul_def, ← RingOfIntegers.coe_smul',
-    smul_gaussSum_eq_mul_galToZModUnits, prodGaussSum_single, ← hσ]
+    smul_gaussSum_eq_mul_galToZModUnits, prodGaussSum_single, mul_assoc]
   congr 2
-  refine gaussSum_congr ?_
-  sorry
-  -- Math proof:
-  -- By `prodGaussSum_single`, this is `σ (g_{d ⟨b⟩}) ^ r = g_{d ⟨a b⟩} ^ r`. By
-  -- `smul_gaussSum_eq_mul_galToZModUnits`, `σ (g_{d ⟨b⟩}) = g_{d ⟨b⟩ 𝔫(σ)}`. Since `σ` acts
-  -- on `μ_m ⊆ k` through its restriction `σ_a` (`hσ`), and on `μ_n ⊆ K` through `𝔫(σ)`
-  -- (`galToZModUnits_apply_algebraMap_of_pow_eq`), we get `𝔫(σ) ≡ a mod m`. So
-  -- `d ⟨b⟩ 𝔫(σ) ≡ d ⟨a b⟩ mod n = m d`, and `gaussSum_congr` concludes.
+  refine gaussSum_mul_congr hmd ?_
+  push_cast
+  rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_val, mul_comm, ← hσ,
+    galEquivZMod_restrictNormal_eq_unitsMap_galToZModUnits p ⟨d, hmd⟩, ZMod.unitsMap_val]
 
 variable {n m d} in
 theorem prodGaussSum_galF [Normal ℚ k] (hmd : n = m * d) (σ : Gal(L/F)) {a : (ZMod m)ˣ}
     (hσ : galEquivZMod m k ((σ.restrictScalars ℚ).restrictNormal k) = a) (β : ℤ[Gal(k/ℚ)]) :
     σ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ (σ[a, 1] * β) := by
-
-  -- Math proof:
-  -- Induction on `β` (`MonoidAlgebra.induction_on`): both sides are additive in `β`
-  -- (`prodGaussSum_add`, `mul_add`). For `β = σ[b, r]`, `σ[a, 1] * σ[b, r] = σ[a * b, r]`
-  -- (`MonoidAlgebra.single_mul_single`, `map_mul`, `one_mul`) and `prodGaussSum_galF_single`.
-  sorry
+  have : IsGalois ℚ k := isGalois {m} ℚ k
+  induction β using MonoidAlgebra.induction_linear with
+  | zero => simp
+  | add α₁ α₂ h₁ h₂ => rw [prodGaussSum_add, mul_add, prodGaussSum_add, map_mul, h₁, h₂]
+  | single g r =>
+    obtain ⟨b, rfl⟩ : ∃ b, g = (galEquivZMod m k).symm b := ⟨(galEquivZMod m k g), by simp⟩
+    rw [prodGaussSum_galF_single P _ hmd _ hσ, MonoidAlgebra.single_mul_single, map_mul, one_mul]
 
 variable {n m d} in
 theorem prodGaussSum_galE (hmd : n = m * d) {E : Type*} [Field E] [CharZero E] [Algebra E L]
-    [IsCyclotomicExtension {m * p} ℚ E] [Algebra F E] [IsScalarTower F E L] (τ : Gal(L/E))
+    [IsCyclotomicExtension {m * p} ℚ E] [Algebra F E] [IsScalarTower F E L] [Algebra k E]
+    [IsScalarTower k E L] (τ : Gal(L/E))
     (β : ℤ[Gal(k/ℚ)]) :
     τ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ β := by
-  -- Math proof:
-  -- `τ` fixes `F` and restricts to the identity of `k`: apply `prodGaussSum_galF` with `a = 1`.
-  sorry
+  have : IsGalois ℚ k := isGalois {m} ℚ k
+  rw [← AlgEquiv.restrictScalars_apply F, prodGaussSum_galF P _ hmd, map_one,
+    ← MonoidAlgebra.one_def, one_mul]
+  simp [AlgEquiv.restrictNormal_eq_one_iff', IsScalarTower.algebraMap_apply k E L]
 
 variable {n m d} in
 theorem prodGaussSum_galK (hmd : n = m * d) (τ : Gal(L/K))

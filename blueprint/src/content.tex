@@ -370,6 +370,8 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 
 \begin{lemma}
   \label{lem:si_gamma_galF}
+  \lean{Stickelberger.prodGaussSum_galF, Stickelberger.prodGaussSum_galF_single}
+  \leanok
   \uses{def:si_gamma, lem:gal_gaussSum_eq_gaussSum, lem:GaussSum_periodic}
   Let $\sigma \in \Gal(L/F)$ and let $c \in (\ZZ/m\ZZ)^\times$ be such that the restriction of
   $\sigma$ to $k$ is $\sigma_c$. Then $\sigma(\gamma(\beta)) = \gamma(\sigma_c\beta)$ for all
@@ -377,6 +379,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   It suffices to treat $\beta = \sigma_b$. We have $\fn(\sigma) \equiv c \pmod m$, so
   $db\,\fn(\sigma) \equiv dbc \pmod{q-1}$. By \ref{lem:gal_gaussSum_eq_gaussSum} and
   \ref{lem:GaussSum_periodic}, $\sigma(g_{db}) = g_{db\fn(\sigma)} = g_{dbc}$.
@@ -384,12 +387,15 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 
 \begin{lemma}
   \label{lem:si_gamma_galE}
+  \lean{Stickelberger.prodGaussSum_galE}
+  \leanok
   \uses{lem:si_gamma_galF}
   For all $\tau \in \Gal(L/E)$ and $\beta \in \ZZ[G]$, we have
   $\tau(\gamma(\beta)) = \gamma(\beta)$.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   The automorphism $\tau$ fixes $F$ and its restriction to $k$ is the identity. Apply
   \ref{lem:si_gamma_galF} with $c = 1$.
 \end{proof}

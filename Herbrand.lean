@@ -10,6 +10,8 @@ public import Herbrand.Herbrand
 public import Herbrand.Prereqs.Bernoulli
 public import Herbrand.Prereqs.MonoidAlgebra
 public import Herbrand.Prereqs.MulDistribMulAction
+public import Herbrand.Prereqs.Normal
 public import Herbrand.Prereqs.Stickelberger
+public import Herbrand.Prereqs.ZModUnits
 public import Herbrand.StickelbergerIdeal
 public import Herbrand.Voronoi
