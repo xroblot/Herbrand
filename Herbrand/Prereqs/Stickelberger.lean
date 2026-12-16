@@ -6,7 +6,6 @@ Authors: Xavier Roblot
 module
 
 public import Herbrand.Prereqs.MulDistribMulAction
-public import Herbrand.Prereqs.ZModUnits
 public import Mathlib.NumberTheory.NumberField.Cyclotomic.Stickelberger
 
 /-!
@@ -55,53 +54,12 @@ theorem _root_.pow_stickelbergerElement_eq_one (k : Type*) [Field k] [NumberFiel
   simp_rw [stickelbergerElement, MonoidAlgebra.pow_sum (Group.isUnit C), MonoidAlgebra.pow_single]
   exact_mod_cast stickelberger_theorem m C
 
-section GalToZModUnits
-
-variable (m n : ℕ) [NeZero m] [NeZero n] [Fact (n.Coprime m)] {F L : Type*} [Field F]
-  [NumberField F] [Field L] [NumberField L] [Algebra F L] [IsCyclotomicExtension {m} ℚ F]
-  [IsCyclotomicExtension {m * n} ℚ L]
-
-theorem galToZModUnits_eq_unitsMap_galEquivZMod (σ : Gal(L/F)) :
-    galToZModUnits m n F L σ =
-      ZMod.unitsMap (dvd_mul_left n m) (galEquivZMod (m * n) L (σ.restrictScalars ℚ)) := by
-  have := isCyclotomicExtension_of_coprime m n F L
-  have h := zeta_spec n F L
-  refine Units.ext_iff.mpr <| (apply_eq_pow_iff_autEquivPow_eq _ h).mp ?_
-  rw [← AlgEquiv.restrictScalars_apply ℚ, galEquivZMod_apply_of_pow_eq (m * n) L _
-    (by rw [mul_comm, pow_mul, h.pow_eq_one, one_pow]), ZMod.unitsMap_val, ← ZMod.natCast_val,
-    ZMod.val_natCast, pow_eq_pow_mod _ h.pow_eq_one]
-
-variable {n} in
-theorem galEquivZMod_restrictNormal_eq_unitsMap_galToZModUnits {d : ℕ} [NeZero d] (h : d ∣ n)
-    {k : Type*} [Field k] [NumberField k] [IsCyclotomicExtension {d} ℚ k] [Algebra k L]
-    [IsGalois ℚ k] (σ : Gal(L/F)) :
-    galEquivZMod d k ((σ.restrictScalars ℚ).restrictNormal k) =
-      ZMod.unitsMap h (galToZModUnits m n F L σ) := by
-  rw [galToZModUnits_eq_unitsMap_galEquivZMod, ZMod.unitsMap_unitsMap]
-  exact galEquivZMod_restrictNormal_apply (m * n) L k _ _
-
-end GalToZModUnits
-
-section GaussSumCongr
-
-variable {p n : ℕ} {F K L : Type*} [Field F] [Field K] [NumberField K] [Field L] [Algebra F L]
-  [Algebra K L] {P : Ideal (𝓞 K)} [P.HasTeichmullerLift n] [NeZero p] [NeZero P]
-  [CharP (𝓞 K ⧸ P) p] {ζ : 𝓞 F} {hζ : IsPrimitiveRoot ζ p}
-
-theorem gaussSum_mul_congr {m d : ℕ} (hmd : n = m * d) {x y : ℤ} (h : (x : ZMod m) = y) :
-    Stickelberger.gaussSum n L P hζ (d * x) = Stickelberger.gaussSum n L P hζ (d * y) := by
-  refine gaussSum_congr ?_
-  rw [hmd, Nat.cast_mul, mul_comm]
-  exact ((ZMod.intCast_eq_intCast_iff _ _ _).mp h).mul_left'
-
-end GaussSumCongr
-
 section MemRange
 
 -- TODO: once #46022 is merged, upstream this lemma and use it to golf
 -- `Stickelberger.exists_gaussSum_pow_eq_algebraMap`, whose proof contains the same argument
 -- (with `K₁ = K`, `h₁` from `smul_gaussSum_pow_eq_self`, and `K₂ = E`, `h₂` from
--- `smul_gaussSum_eq_self`).
+-- `smul_gaussSum_eq_self_of_apply_eq`).
 theorem _root_.IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq (n₁ n₂ : ℕ)
     [NeZero n₁] [NeZero n₂] {K₁ K₂ k L : Type*} [Field K₁] [CharZero K₁] [Field K₂] [CharZero K₂]
     [Field k] [CharZero k] [Field L] [NumberField L] [Algebra K₁ L] [Algebra K₂ L] [Algebra k L]

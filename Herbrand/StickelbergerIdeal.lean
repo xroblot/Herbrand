@@ -244,16 +244,17 @@ theorem prodGaussSum_galF [Normal ℚ k] (hmd : n = m * d) (σ : Gal(L/F)) {a : 
     obtain ⟨b, rfl⟩ : ∃ b, g = (galEquivZMod m k).symm b := ⟨(galEquivZMod m k g), by simp⟩
     rw [prodGaussSum_galF_single P _ hmd _ hσ, MonoidAlgebra.single_mul_single, map_mul, one_mul]
 
+omit [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [IsCyclotomicExtension {p} ℚ F]
+  [Algebra k L] [Fact (Nat.Prime p)] [NumberField F] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
 variable {n m d} in
-theorem prodGaussSum_galE (hmd : n = m * d) {E : Type*} [Field E] [CharZero E] [Algebra E L]
-    [IsCyclotomicExtension {m * p} ℚ E] [Algebra F E] [IsScalarTower F E L] [Algebra k E]
-    [IsScalarTower k E L] (τ : Gal(L/E))
-    (β : ℤ[Gal(k/ℚ)]) :
+theorem apply_prodGaussSum_eq_self_of_apply_eq (hmd : n = m * d) {η : L}
+    (hη : IsPrimitiveRoot η (m * p)) (τ : Gal(L/ℚ)) (hτ : τ η = η) (β : ℤ[Gal(k/ℚ)]) :
     τ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ β := by
-  have : IsGalois ℚ k := isGalois {m} ℚ k
-  rw [← AlgEquiv.restrictScalars_apply F, prodGaussSum_galF P _ hmd, map_one,
-    ← MonoidAlgebra.one_def, one_mul]
-  simp [AlgEquiv.restrictNormal_eq_one_iff', IsScalarTower.algebraMap_apply k E L]
+  have h {i : (ZMod m)ˣ} : τ • Stickelberger.gaussSum n L P hζ ↑(d * i.val.val) =
+      Stickelberger.gaussSum n L P hζ ↑(d * i.val.val) :=
+    smul_gaussSum_eq_self_of_apply_eq P hζ ⟨d, hmd⟩ (by simp [← mul_assoc, hmd]) hη τ hτ
+  rw [prodGaussSum, map_prod]
+  simp_rw [map_zpow₀, ← AlgEquiv.smul_def, ← RingOfIntegers.coe_smul', ← Nat.cast_mul, h]
 
 omit [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [IsCyclotomicExtension {p} ℚ F]
   [Algebra k L] in
@@ -322,7 +323,7 @@ theorem prodGaussSum_mem (hmd : n = m * d) {β : ℤ[Gal(k/ℚ)]} (hβ : ε β =
     prodGaussSum n m d L P hζ β ∈ (algebraMap k L).range := by
   have : IsGalois ℚ L := IsCyclotomicExtension.isGalois {p * n} ℚ L
   have : IsGalois K L := IsGalois.tower_top_of_isGalois ℚ K L
-  
+
   have : IsCyclotomicExtension {(m * p).gcd n} ℚ k := sorry
   let E : IntermediateField ℚ L := sorry
   have : IsCyclotomicExtension {m * p} ℚ E := sorry
@@ -333,8 +334,7 @@ theorem prodGaussSum_mem (hmd : n = m * d) {β : ℤ[Gal(k/ℚ)]} (hβ : ε β =
   apply IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq (m * p) n
     (K₁ := E) (K₂ := K) ?_ ?_
   · intro τ
-    apply prodGaussSum_galE
-    exact hmd
+    sorry -- to be redone with `apply_prodGaussSum_eq_self_of_apply_eq`
   · intro τ
     exact prodGaussSum_galK_of_eq_zero P hζ hmd τ hβ
 
