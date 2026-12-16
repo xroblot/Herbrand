@@ -96,4 +96,35 @@ theorem gaussSum_mul_congr {m d : ℕ} (hmd : n = m * d) {x y : ℤ} (h : (x : Z
 
 end GaussSumCongr
 
+section MemRange
+
+-- TODO: once #46022 is merged, upstream this lemma and use it to golf
+-- `Stickelberger.exists_gaussSum_pow_eq_algebraMap`, whose proof contains the same argument
+-- (with `K₁ = K`, `h₁` from `smul_gaussSum_pow_eq_self`, and `K₂ = E`, `h₂` from
+-- `smul_gaussSum_eq_self`).
+theorem _root_.IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq (n₁ n₂ : ℕ)
+    [NeZero n₁] [NeZero n₂] {K₁ K₂ k L : Type*} [Field K₁] [CharZero K₁] [Field K₂] [CharZero K₂]
+    [Field k] [CharZero k] [Field L] [NumberField L] [Algebra K₁ L] [Algebra K₂ L] [Algebra k L]
+    [IsCyclotomicExtension {n₁} ℚ K₁] [IsCyclotomicExtension {n₂} ℚ K₂]
+    [IsCyclotomicExtension {n₁.gcd n₂} ℚ k] [IsGalois K₁ L] [IsGalois K₂ L] {x : L}
+    (h₁ : ∀ τ : Gal(L/K₁), τ x = x) (h₂ : ∀ τ : Gal(L/K₂), τ x = x) :
+    x ∈ (algebraMap k L).range := by
+  let K₁' := (IsScalarTower.toAlgHom ℚ K₁ L).fieldRange
+  have : IsCyclotomicExtension {n₁} ℚ K₁' := .equiv _ ℚ K₁ (AlgHom.equivFieldRange _)
+  let K₂' := (IsScalarTower.toAlgHom ℚ K₂ L).fieldRange
+  have : IsCyclotomicExtension {n₂} ℚ K₂' := .equiv _ ℚ K₂ (AlgHom.equivFieldRange _)
+  let k' := (IsScalarTower.toAlgHom ℚ k L).fieldRange
+  have : IsCyclotomicExtension {n₁.gcd n₂} ℚ k' := .equiv _ ℚ k (AlgHom.equivFieldRange _)
+  have : IsCyclotomicExtension {n₁.gcd n₂} ℚ ↑(K₁' ⊓ K₂') := gcd_inf n₁ n₂ K₁' K₂'
+  obtain ⟨x₁, hx₁⟩ : ∃ x₁ : K₁, algebraMap K₁ L x₁ = x :=
+    IsGaloisGroup.isInvariant.isInvariant _ fun τ : Gal(L/K₁) ↦ (τ.smul_def x).trans (h₁ τ)
+  obtain ⟨x₂, hx₂⟩ : ∃ x₂ : K₂, algebraMap K₂ L x₂ = x :=
+    IsGaloisGroup.isInvariant.isInvariant _ fun τ : Gal(L/K₂) ↦ (τ.smul_def x).trans (h₂ τ)
+  obtain ⟨y, hy⟩ : x ∈ k' :=
+    IntermediateField.isCyclotomicExtension_eq {n₁.gcd n₂} ℚ L k' ↑(K₁' ⊓ K₂') ▸
+      ⟨hx₁ ▸ ⟨x₁, rfl⟩, hx₂ ▸ ⟨x₂, rfl⟩⟩
+  exact ⟨y, hy⟩
+
+end MemRange
+
 end Stickelberger

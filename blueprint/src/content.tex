@@ -402,6 +402,8 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 
 \begin{lemma}
   \label{lem:si_gamma_galK}
+  \lean{Stickelberger.prodGaussSum_galK, Stickelberger.prodGaussSum_galK'}
+  \leanok
   \uses{def:si_gamma, def:si_cyclotomic_character, lem:gauss_sum_galois_action_K,
         lem:orderOf_teichmuller}
   Let $\tau \in \Gal(L/K)$ and $e \in (\ZZ/p\ZZ)^\times$ with $\tau(\zeta_p) = \zeta_p^e$, and
@@ -412,6 +414,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   We have $\xi^m = \om(e)^{q-1} = 1$ by \ref{lem:orderOf_teichmuller}, so
   $\xi^{\varepsilon(\beta)}$ is well defined. Both sides are multiplicative in $\beta$, so it
   suffices to treat $\beta = \sigma_b$. By \ref{lem:gauss_sum_galois_action_K},

@@ -33,6 +33,8 @@ Stickelberger.prodGaussSum_single
 Stickelberger.prodGaussSum_galF
 Stickelberger.prodGaussSum_galF_single
 Stickelberger.prodGaussSum_galE
+Stickelberger.prodGaussSum_galK
+Stickelberger.prodGaussSum_galK'
 sum_range_pow
 bernoulli_eq_zero_of_odd
 Bernoulli.vonStaudt_clausen

@@ -6,6 +6,7 @@ Authors: Xavier Roblot
 module
 
 public import Herbrand.Prereqs.MonoidAlgebra
+public import Herbrand.Prereqs.MulChar
 public import Herbrand.Prereqs.MulDistribMulAction
 public import Herbrand.Prereqs.Normal
 public import Herbrand.Prereqs.Stickelberger
@@ -254,30 +255,117 @@ theorem prodGaussSum_galE (hmd : n = m * d) {E : Type*} [Field E] [CharZero E] [
     ← MonoidAlgebra.one_def, one_mul]
   simp [AlgEquiv.restrictNormal_eq_one_iff', IsScalarTower.algebraMap_apply k E L]
 
+omit [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [IsCyclotomicExtension {p} ℚ F]
+  [Algebra k L] in
 variable {n m d} in
-theorem prodGaussSum_galK (hmd : n = m * d) (τ : Gal(L/K))
-    (e : (ZMod p)ˣ)
+theorem prodGaussSum_galK' (τ : Gal(L/K)) (e : (ZMod p)ˣ)
     (hτ : τ • algebraMap (𝓞 F) (𝓞 L) ζ = algebraMap (𝓞 F) (𝓞 L) ζ ^ e.val.val)
     (β : ℤ[Gal(k/ℚ)]) :
     τ (prodGaussSum n m d L P hζ β) =
-      (algebraMap (𝓞 K) L (MulChar.teichmuller P n (e.map (ZMod.castHom dvd_rfl (𝓞 K ⧸ P))).val)) ^
+      algebraMap (𝓞 K) L (MulChar.teichmuller P n (e.map (ZMod.castHom dvd_rfl (𝓞 K ⧸ P))).val) ^
+        ((d : ℤ) * ∑ b : (ZMod m)ˣ, β.coeff ((galEquivZMod m k).symm b) * b.val.val) *
+          prodGaussSum n m d L P hζ β := by
+  classical
+  induction β using MonoidAlgebra.induction_linear with
+  | zero => simp
+  | add α₁ α₂ hα₁ hα₂ =>
+    have he : (algebraMap (𝓞 K) L) ((MulChar.teichmuller P n) e.val.cast) ≠ 0 :=
+      (FaithfulSMul.algebraMap_eq_zero_iff _ _).not.mpr <|
+        MulChar.apply_ne_zero_iff.mpr <| e.isUnit.map (ZMod.castHom dvd_rfl _)
+    rw [prodGaussSum_add, map_mul, hα₁, hα₂, mul_mul_mul_comm]
+    simp_rw [Units.coe_map, MonoidHom.coe_ofClass, ZMod.castHom_apply, ZMod.natCast_val,
+      MonoidAlgebra.coeff_add, add_apply, add_mul, Finset.sum_add_distrib, mul_add, zpow_add₀ he]
+  | single g r =>
+    obtain ⟨b, rfl⟩ : ∃ b, g = (galEquivZMod m k).symm b := ⟨(galEquivZMod m k g), by simp⟩
+    rw [prodGaussSum_single, map_zpow₀, ← AlgEquiv.smul_def, ← RingOfIntegers.coe_smul',
+      smul_gaussSum_eq_mul_gaussSum hτ, zpow_neg, MulChar.ringHomComp_inv, inv_inv,
+      MulChar.ringHomComp_apply, RingOfIntegers.coe_eq_algebraMap, map_mul,
+      ← IsScalarTower.algebraMap_apply, ← MulChar.ringHomComp_apply, ← MulChar.ringHomComp_zpow,
+      MulChar.zpow_apply_coe', MulChar.ringHomComp_apply, mul_zpow, ← zpow_mul, mul_assoc,
+      mul_comm _ r]
+    simp_rw [MonoidAlgebra.coeff_single, Finsupp.single_apply, ite_mul, zero_mul,
+      EmbeddingLike.apply_eq_iff_eq, Fintype.sum_ite_eq']
+
+omit [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [IsCyclotomicExtension {p} ℚ F]
+  [Algebra k L] in
+variable {n m d} in
+theorem prodGaussSum_galK (hmd : n = m * d) (τ : Gal(L/K)) (e : (ZMod p)ˣ)
+    (hτ : τ • algebraMap (𝓞 F) (𝓞 L) ζ = algebraMap (𝓞 F) (𝓞 L) ζ ^ e.val.val)
+    (β : ℤ[Gal(k/ℚ)]) :
+    τ (prodGaussSum n m d L P hζ β) =
+      algebraMap (𝓞 K) L (MulChar.teichmuller P n (e.map (ZMod.castHom dvd_rfl (𝓞 K ⧸ P))).val) ^
         (d * (ε β).val) * prodGaussSum n m d L P hζ β := by
-  -- Math proof:
-  -- Both sides are multiplicative in `β`, so take `β = σ_b`. By `smul_gaussSum_eq_mul_gaussSum`,
-  -- `τ (g_{d ⟨b⟩}) = ω(e) ^ (d ⟨b⟩) g_{d ⟨b⟩}`. Since `ω(e) ^ (m d) = 1`
-  -- (`MulChar.teichmuller_pow_eq_one`), the exponent only matters modulo `m d`, and
-  -- `ε σ_b = b`.
-  sorry
+  rw [prodGaussSum_galK' P _ _ e hτ, ← zpow_natCast, lift_galEquivZMod_apply,
+    ← MulChar.ringHomComp_apply, ← MulChar.zpow_apply_coe', ← MulChar.zpow_apply_coe']
+  congr 2
+  rw [zpow_eq_zpow_iff_modEq, Nat.cast_mul, ← MulChar.ringHomCompHom_apply,
+    orderOf_injective _ (MulChar.injective_ringHomComp (FaithfulSMul.algebraMap_injective _ _)),
+    MulChar.orderOf_teichmuller, hmd, Nat.cast_mul, mul_comm _ (d : ℤ)]
+  exact Int.ModEq.mul_left' <| by simp [← ZMod.intCast_eq_intCast_iff]
+
+omit [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [IsCyclotomicExtension {p} ℚ F]
+  [Algebra k L] in
+variable {n m d} in
+theorem prodGaussSum_galK_of_eq_zero (hmd : n = m * d) (τ : Gal(L/K)) {β : ℤ[Gal(k/ℚ)]}
+    (hβ : ε β = 0) :
+    τ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ β := by
+  obtain ⟨e, hτ⟩ : ∃ e : (ZMod p)ˣ,
+      τ • algebraMap (𝓞 F) (𝓞 L) ζ = algebraMap (𝓞 F) (𝓞 L) ζ ^ e.val.val := by
+    have hζ' : IsPrimitiveRoot (algebraMap (𝓞 F) L ζ) p :=
+      hζ.map_of_injective (FaithfulSMul.algebraMap_injective _ _)
+    exact ⟨hζ'.autToPow K τ, RingOfIntegers.coe_injective (hζ'.autToPow_spec K τ).symm⟩
+  rw [prodGaussSum_galK P hζ hmd τ e hτ, hβ]
+  simp
 
 variable {n m d} in
-theorem prodGaussSum_mem (hmd : n = m * d) {β : ℤ[Gal(k/ℚ)]}
-    (hβ : ε β = 0) :
+theorem prodGaussSum_mem (hmd : n = m * d) {β : ℤ[Gal(k/ℚ)]} (hβ : ε β = 0) :
     prodGaussSum n m d L P hζ β ∈ (algebraMap k L).range := by
-  -- Math proof:
-  -- By `prodGaussSum_galK`, `γ(β)` is fixed by `Gal(L/K)`, and by `prodGaussSum_galE` with
-  -- `E = ℚ(μ_(m p))` it is fixed by `Gal(L/E)`. So it lies in `K ⊓ E = k`
-  -- (`IsCyclotomicExtension.Rat.gcd_inf`), as in the proof of `exists_gaussSum_pow_eq_algebraMap`.
-  sorry
+  have : IsGalois ℚ L := IsCyclotomicExtension.isGalois {p * n} ℚ L
+  have : IsGalois K L := IsGalois.tower_top_of_isGalois ℚ K L
+  
+  have : IsCyclotomicExtension {(m * p).gcd n} ℚ k := sorry
+  let E : IntermediateField ℚ L := sorry
+  have : IsCyclotomicExtension {m * p} ℚ E := sorry
+  let : Algebra k E := sorry
+  let : Algebra F E := sorry
+  have : IsScalarTower k E L := sorry
+  have : IsScalarTower F E L := sorry
+  apply IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq (m * p) n
+    (K₁ := E) (K₂ := K) ?_ ?_
+  · intro τ
+    apply prodGaussSum_galE
+    exact hmd
+  · intro τ
+    exact prodGaussSum_galK_of_eq_zero P hζ hmd τ hβ
+
+#exit
+
+  -- `E = F' ⊔ k'`, cyclotomic of level `m * p`, where `F'` and `k'` are the images of `F`, `k`
+  let F' := (IsScalarTower.toAlgHom ℚ F L).fieldRange
+  have : IsCyclotomicExtension {p} ℚ F' := .equiv _ ℚ F (AlgHom.equivFieldRange _)
+  let k' := (IsScalarTower.toAlgHom ℚ k L).fieldRange
+  have : IsCyclotomicExtension {m} ℚ k' := .equiv _ ℚ k (AlgHom.equivFieldRange _)
+  let E := F' ⊔ k'
+  have : IsCyclotomicExtension {m * p} ℚ E := by
+    rw [mul_comm, ← hpm.lcm_eq_mul]
+    exact IntermediateField.isCyclotomicExtension_lcm_sup ℚ L p m F' k'
+  let : Algebra F E :=
+    ((algebraMap F L).codRestrict E fun y ↦ le_sup_left (b := k') ⟨y, rfl⟩).toAlgebra
+  have : IsScalarTower F E L := .of_algebraMap_eq fun _ ↦ rfl
+  let : Algebra k E :=
+    ((algebraMap k L).codRestrict E fun y ↦ le_sup_right (a := F') ⟨y, rfl⟩).toAlgebra
+  have : IsScalarTower k E L := .of_algebraMap_eq fun _ ↦ rfl
+  have : IsCyclotomicExtension {n.gcd (m * p)} ℚ k := by
+    rwa [Nat.Coprime.gcd_mul _ hpm.symm, Nat.gcd_eq_right (Dvd.intro d hmd.symm),
+      (Fact.out : n.Coprime p), mul_one]
+  refine IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq n (m * p) (K₁ := K) (K₂ := E)
+    (fun τ ↦ ?_) fun τ ↦ prodGaussSum_galE P hζ hmd τ β
+  obtain ⟨e, he⟩ : ∃ e : (ZMod p)ˣ,
+      τ • algebraMap (𝓞 F) (𝓞 L) ζ = algebraMap (𝓞 F) (𝓞 L) ζ ^ e.val.val := by
+    have hζ' : IsPrimitiveRoot (algebraMap (𝓞 F) L ζ) p :=
+      hζ.map_of_injective (FaithfulSMul.algebraMap_injective _ _)
+    exact ⟨hζ'.autToPow K τ, RingOfIntegers.coe_injective (hζ'.autToPow_spec K τ).symm⟩
+  rw [prodGaussSum_galK P hζ hmd τ e he, hβ, ZMod.val_zero, mul_zero, pow_zero, one_mul]
 
 end GaussSums
 
