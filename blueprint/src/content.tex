@@ -357,7 +357,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \begin{definition}
   \label{def:si_gamma}
   \lean{Stickelberger.prodGaussSum, Stickelberger.prodGaussSum_add,
-    Stickelberger.prodGaussSum_single}
+    Stickelberger.prodGaussSum_nsmul, Stickelberger.prodGaussSum_single}
   \uses{def:gauss_sum_s, lem:GaussSum_periodic, lem:gaussSum_ne_zero}
   For $\beta = \sum_{b} x_b \sigma_b \in \ZZ[G]$, we set
   \[
@@ -440,39 +440,53 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 
 \begin{lemma}
   \label{lem:si_restrict_surjective}
+  \lean{Stickelberger.exists_galEquivZMod_restrictNormal_eq}
+  \leanok
   \uses{lem:galFEquiv}
   Every element of $G$ is the restriction to $k$ of an element of $\Gal(L/F)$.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   By \ref{lem:galFEquiv}, restriction to $K$ is an isomorphism from $\Gal(L/F)$ to
   $\Gal(K/\QQ)$, and restriction from $\Gal(K/\QQ)$ to $G = \Gal(k/\QQ)$ is surjective.
 \end{proof}
 
 \begin{lemma}
   \label{lem:si_gamma_pow_ideal}
+  \lean{Stickelberger.spanSingleton_eq_pow_mul_stickelbergerElement,
+    Stickelberger.algebraMap_galEquivZMod_symm_apply,
+    Stickelberger.spanSingleton_galEquivZMod_symm_apply}
+  \leanok
   \uses{def:si_gamma, def:si_groupRing_action, lem:si_gamma_galF, lem:si_restrict_surjective,
         lem:gauss_sum_power_in_cyclotomic, lem:gauss_sum_factorization_cyclotomic}
-  For all $\beta \in \ZZ[G]$, we have the equality of fractional ideals of $L$
+  For all $\beta \in \ZZ[G]$, there exists $y \in k^\times$ with $y = \gamma(\beta)^m$ in $L$
+  and
   \[
-    \big(\gamma(\beta)\big)^m = \fp^{\beta\Theta}\,\cO_L.
+    (y) = \fp^{\beta\Theta}
   \]
+  as fractional ideals of $k$.
 \end{lemma}
 
 \begin{proof}
-  Both sides are multiplicative in $\beta$, so it suffices to treat $\beta = \sigma_c$. Let
-  $\Gamma \in \cO_k$ with $g_d^m = \Gamma$ (\ref{lem:gauss_sum_power_in_cyclotomic}), so that
-  $(\Gamma) = \fp^{\Theta}$ by \ref{lem:gauss_sum_factorization_cyclotomic}. By
-  \ref{lem:si_restrict_surjective}, choose $\sigma \in \Gal(L/F)$ whose restriction to $k$ is
-  $\sigma_c$. By \ref{lem:si_gamma_galF},
+  \leanok
+  Both conditions are multiplicative in $\beta$: if $y_1$ and $y_2$ work for $\beta_1$ and
+  $\beta_2$, then $y_1 y_2$ works for $\beta_1 + \beta_2$. So it suffices to treat
+  $\beta = \sigma_c$. Let $\Gamma \in \cO_k$ with $g_d^m = \Gamma$
+  (\ref{lem:gauss_sum_power_in_cyclotomic}), so that $(\Gamma) = \fp^{\Theta}$ by
+  \ref{lem:gauss_sum_factorization_cyclotomic}. By \ref{lem:si_restrict_surjective}, choose
+  $\sigma \in \Gal(L/F)$ whose restriction to $k$ is $\sigma_c$. By \ref{lem:si_gamma_galF},
   \[
     g_{dc}^m = \sigma(g_d)^m = \sigma(\Gamma) = \sigma_c(\Gamma),
   \]
-  and $(\sigma_c(\Gamma)) = \sigma_c(\fp^{\Theta}) = \fp^{\sigma_c\Theta}$ as ideals of $\cO_k$.
+  and $(\sigma_c(\Gamma)) = \sigma_c(\fp^{\Theta}) = \fp^{\sigma_c\Theta}$. Take
+  $y = \sigma_c(\Gamma)$.
 \end{proof}
 
 \begin{proposition}
   \label{prop:si_local}
+  \lean{Stickelberger.spanSingleton_eq_pow_of_mul_eq}
+  \leanok
   \uses{lem:si_cyclotomic_character_eq_zero, prop:si_descent, lem:si_gamma_pow_ideal}
   Let $\nu, \beta \in \ZZ[G]$ with $m\nu = \beta\Theta$. Then $\gamma(\beta) \in k^\times$ and
   \[
@@ -482,15 +496,15 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \end{proposition}
 
 \begin{proof}
-  By \ref{lem:si_cyclotomic_character_eq_zero}, $\varepsilon(\beta) = 0$, so
-  $\gamma(\beta) \in k^\times$ by \ref{prop:si_descent}. By \ref{lem:si_gamma_pow_ideal},
+  \leanok
+  By \ref{lem:si_cyclotomic_character_eq_zero}, $\varepsilon(\beta) = 0$, so there exists
+  $x \in k^\times$ with $x = \gamma(\beta)$ by \ref{prop:si_descent}. By
+  \ref{lem:si_gamma_pow_ideal}, there exists $y \in k^\times$ with $y = \gamma(\beta)^m$ and
+  $(y) = \fp^{\beta\Theta}$. The map $k \to L$ is injective, so $y = x^m$ and
   \[
-    \big(\gamma(\beta)\big)^m \cO_L = \fp^{\beta\Theta}\,\cO_L = \fp^{m\nu}\,\cO_L
-      = \big(\fp^{\nu}\big)^m \cO_L.
+    (x)^m = \fp^{\beta\Theta} = \fp^{m\nu} = \big(\fp^{\nu}\big)^m.
   \]
-  Extension of fractional ideals from $k$ to $L$ is injective, so
-  $(\gamma(\beta))^m = (\fp^{\nu})^m$ as fractional ideals of $k$. The group of fractional
-  ideals of $k$ is torsion-free, hence $(\gamma(\beta)) = \fp^{\nu}$.
+  The group of fractional ideals of $k$ is torsion-free, hence $(x) = \fp^{\nu}$.
 \end{proof}
 
 \begin{remark}

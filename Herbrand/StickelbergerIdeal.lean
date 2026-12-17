@@ -10,6 +10,7 @@ public import Herbrand.Prereqs.MulChar
 public import Herbrand.Prereqs.MulDistribMulAction
 public import Herbrand.Prereqs.Normal
 public import Herbrand.Prereqs.Stickelberger
+public import Mathlib.Algebra.GroupWithZero.Torsion
 
 /-!
 # Stickelberger's theorem for the Stickelberger ideal
@@ -101,9 +102,9 @@ theorem dvd_sub_intCast_mul_stickelbergerElement {β : ℤ[Gal(k/ℚ)]} {r : ℤ
       · simp [← ZMod.intCast_eq_intCast_iff_dvd_sub, hr]
     · simp [← mul_assoc, ← add_mul, mul_sub, MonoidAlgebra.intCast_def]
 
-variable {k} in
+variable {k m} in
 /-- `m` divides `β Θ` in `ℤ[G]` if and only if `ε β = 0`. -/
-theorem lift_galEquivZMod_eq_zero_iff_dvd (β : ℤ[Gal(k/ℚ)]) :
+theorem lift_galEquivZMod_eq_zero_iff_dvd {β : ℤ[Gal(k/ℚ)]} :
     ε β = 0 ↔ (m : ℤ[Gal(k/ℚ)]) ∣ β * stickelbergerElement k m := by
   refine ⟨fun h ↦ ?_, fun h ↦ ?_⟩
   · simpa using dvd_sub_intCast_mul_stickelbergerElement (Int.cast_zero.trans h.symm)
@@ -205,6 +206,13 @@ theorem prodGaussSum_add (β₁ β₂ : ℤ[Gal(k/ℚ)]) :
   refine Finset.prod_congr rfl fun b _ ↦ ?_
   rw [MonoidAlgebra.coeff_add, add_apply, zpow_add₀]
   exact RingOfIntegers.coe_ne_zero_iff.mpr (gaussSum_ne_zero _)
+
+theorem prodGaussSum_nsmul (r : ℕ) (β : ℤ[Gal(k/ℚ)]) :
+    prodGaussSum n m d L P hζ (r • β) = prodGaussSum n m d L P hζ β ^ r := by
+  induction r with
+  | zero => simp
+  | succ r hr =>
+    rw [add_nsmul, one_smul, prodGaussSum_add, hr, pow_succ]
 
 omit [Fact (Nat.Prime p)] [NeZero n] [NumberField F] [NumberField L] [IsCyclotomicExtension {n} ℚ K]
   [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
@@ -310,7 +318,19 @@ theorem prodGaussSum_galF [Normal ℚ k] (hmd : n = m * d) {σ : Gal(L/F)} {a : 
     obtain ⟨b, rfl⟩ : ∃ b, g = (galEquivZMod m k).symm b := ⟨(galEquivZMod m k g), by simp⟩
     rw [prodGaussSum_galF_single hmd hσ, MonoidAlgebra.single_mul_single, map_mul, one_mul]
 
+omit [Fact (Nat.Prime p)] in
+include p in
+variable (p F L k) in
+theorem exists_galEquivZMod_restrictNormal_eq [Normal ℚ k] (hmn : m ∣ n) (a : (ZMod m)ˣ) :
+    ∃ σ : Gal(L/F), galEquivZMod m k ((σ.restrictScalars ℚ).restrictNormal k) = a := by
+  have : IsGalois ℚ k := isGalois {m} ℚ k
+  obtain ⟨b, rfl⟩ := ZMod.unitsMap_surjective hmn a
+  refine ⟨(galToZModUnits p n F L).symm b, ?_⟩
+  simp [galEquivZMod_restrictNormal_eq_unitsMap_galToZModUnits p hmn]
+
 end
+
+variable (L P hζ)
 
 open IntermediateField in
 theorem prodGaussSum_mem (hmd : n = m * d) {β : ℤ[Gal(k/ℚ)]} (hβ : ε β = 0) :
@@ -330,8 +350,112 @@ theorem prodGaussSum_mem (hmd : n = m * d) {β : ℤ[Gal(k/ℚ)]} (hβ : ε β =
   apply apply_prodGaussSum_eq_self_of_apply_eq hmd hη
   simpa using τ.commutes ⟨_, mem_adjoin_simple_self ℚ _⟩
 
+theorem exists_algebraMap_eq_prodGaussSum_pow (hmd : n = m * d) (β : ℤ[Gal(k/ℚ)]) :
+    ∃ y : k, algebraMap k L y = prodGaussSum n m d L P hζ β ^ m := by
+  rw [← prodGaussSum_nsmul]
+  exact prodGaussSum_mem _ _ _ hmd (by simp)
+
 end
 
 end GaussSums
+
+section PrimePow
+
+open Ideal FractionalIdeal
+
+open scoped nonZeroDivisors
+
+variable {p : ℕ} [Fact p.Prime] [Fact (Odd p)] [NeZero p] {f : ℕ} [NeZero f] {m d : ℕ} [NeZero m]
+  [NeZero (p ^ f - 1)] [Fact ((p ^ f - 1).Coprime p)]
+
+variable {F K L : Type*} [Field F] [NumberField F] [IsCyclotomicExtension {p} ℚ F] [Field K]
+  [NumberField K] [IsCyclotomicExtension {p ^ f - 1} ℚ K] [Field L] [NumberField L]
+  [IsCyclotomicExtension {p * (p ^ f - 1)} ℚ L] [Algebra F L] [Algebra K L]
+  {k : Type*} [Field k] [NumberField k] [IsCyclotomicExtension {m} ℚ k] [Algebra k L]
+
+variable {P : Ideal (𝓞 K)} [NeZero P] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})]
+  [CharP (𝓞 K ⧸ P) p] [P.HasTeichmullerLift (p ^ f - 1)] (𝔭 : Ideal (𝓞 k)) [𝔭.IsMaximal]
+  [𝔭.LiesOver (span {(p : ℤ)})] (𝓟 : Ideal (𝓞 L)) [𝓟.IsMaximal] [𝓟.LiesOver P] [𝓟.LiesOver 𝔭]
+
+variable {ζ : 𝓞 F} {hζ : IsPrimitiveRoot ζ p}
+
+local notation3 "ε" => MonoidAlgebra.lift ℤ (ZMod m) Gal(k/ℚ)
+  ((Units.coeHom (ZMod m)).comp (galEquivZMod m k).toMonoidHom)
+
+local notation3 "σ[" a ", " r "]" => MonoidAlgebra.single ((galEquivZMod m k).symm a) (r : ℤ)
+
+omit [Fact (Nat.Prime p)] [Fact (Odd p)] [NeZero f] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
+theorem algebraMap_galEquivZMod_symm_apply (hmd : p ^ f - 1 = m * d) {Γ : 𝓞 k}
+    (hΓ : Stickelberger.gaussSum (p ^ f - 1) L P hζ d ^ m = algebraMap (𝓞 k) (𝓞 L) Γ)
+    (b : (ZMod m)ˣ) :
+    algebraMap k L ((galEquivZMod m k).symm b Γ) =
+      (Stickelberger.gaussSum (p ^ f - 1) L P hζ (d * b.val.val) : L) ^ m := by
+  have : IsGalois ℚ k := isGalois {m} ℚ k
+  obtain ⟨σ, rfl⟩ := exists_galEquivZMod_restrictNormal_eq p F L k ⟨d, hmd⟩ b
+  rw [MulEquiv.symm_apply_apply, AlgEquiv.restrictNormal_commutes, AlgEquiv.coe_restrictScalars,
+    ZMod.natCast_val, RingOfIntegers.coe_eq_algebraMap, ← IsScalarTower.algebraMap_apply,
+    IsScalarTower.algebraMap_apply (𝓞 k) (𝓞 L), ← hΓ, map_pow, map_pow, ← AlgEquiv.smul_def,
+    ← RingOfIntegers.coe_smul', smul_gaussSum_eq_mul_galToZModUnits]
+  refine congr_arg (fun (x : 𝓞 L) ↦ (x : L) ^ m) <| gaussSum_mul_congr hmd ?_
+  rw [galEquivZMod_restrictNormal_eq_unitsMap_galToZModUnits p ⟨d, hmd⟩, ZMod.unitsMap_val,
+    ZMod.intCast_zmod_cast, ZMod.cast_eq_val, Int.cast_natCast]
+
+include 𝓟 in
+omit [NeZero (p ^ f - 1)] [Fact ((p ^ f - 1).Coprime p)] in
+theorem spanSingleton_galEquivZMod_symm_apply (hmf : orderOf (p : ZMod m) = f)
+    (hmd : p ^ f - 1 = m * d) {Γ : 𝓞 k}
+    (hΓ : Stickelberger.gaussSum (p ^ f - 1) L P hζ d ^ m = algebraMap (𝓞 k) (𝓞 L) Γ)
+    (b : (ZMod m)ˣ) :
+    spanSingleton (𝓞 k)⁰ ((galEquivZMod m k).symm b Γ : k) =
+      (𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ (σ[b, 1] * stickelbergerElement k m) := by
+  have h𝔭 : IsUnit (𝔭 : FractionalIdeal (𝓞 k)⁰ k) := by simp [IsMaximal.ne_bot_of_isIntegral_int]
+  rw [← AlgEquiv.smul_def, ← spanSingleton_smul, ← coeIdeal_span_singleton Γ,
+    span_singleton_eq_prod_of_gaussSum_pow_eq 𝓟 𝔭 hmf hmd hΓ, ← coeIdealHom_apply, map_prod,
+    MonoidAlgebra.pow_mul h𝔭, MonoidAlgebra.pow_single, zpow_one, stickelbergerElement_def,
+    MonoidAlgebra.pow_sum h𝔭]
+  simp_rw [MonoidAlgebra.pow_single, map_pow, coeIdealHom_apply, coeIdeal_smul, map_inv,
+    zpow_natCast]
+
+variable (L P hζ)
+
+include L P hζ 𝓟 in
+theorem spanSingleton_eq_pow_mul_stickelbergerElement (hmf : orderOf (p : ZMod m) = f)
+    (hmd : p ^ f - 1 = m * d) (β : ℤ[Gal(k/ℚ)]) :
+    ∃ y, algebraMap k L y = prodGaussSum (p ^ f - 1) m d L P hζ β ^ m ∧
+    spanSingleton (𝓞 k)⁰ y = (𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ (β * stickelbergerElement k m) := by
+  have h𝔭 : IsUnit (𝔭 : FractionalIdeal (𝓞 k)⁰ k) := by simp [IsMaximal.ne_bot_of_isIntegral_int 𝔭]
+  induction β using MonoidAlgebra.induction_linear with
+  | zero => exact ⟨1, by simp⟩
+  | add α₁ α₂ h₁ h₂ =>
+    obtain ⟨y₁, hy₁, hy₁'⟩ := h₁
+    obtain ⟨y₂, hy₂, hy₂'⟩ := h₂
+    refine ⟨y₁ * y₂, ?_, ?_⟩
+    · rw [map_mul, hy₁, hy₂, prodGaussSum_add, mul_pow]
+    · rw [add_mul, MonoidAlgebra.pow_add h𝔭, map_mul, hy₁', hy₂']
+  | single g r =>
+    obtain ⟨b, rfl⟩ : ∃ b, g = (galEquivZMod m k).symm b := ⟨(galEquivZMod m k g), by simp⟩
+    obtain ⟨y, hy⟩ := exists_gaussSum_pow_eq_algebraMap L P hζ k hmd
+    refine ⟨(galEquivZMod m k).symm b (y : k) ^ r, ?_, ?_⟩
+    · rw [map_zpow₀, algebraMap_galEquivZMod_symm_apply hmd hy, prodGaussSum_single,
+        RingOfIntegers.coe_eq_algebraMap, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul,
+        mul_comm r]
+    · rw [map_zpow₀, spanSingleton_galEquivZMod_symm_apply 𝔭 𝓟 hmf hmd hy,
+        show σ[b, r] = r • σ[b, 1] by simp, smul_mul_assoc, MonoidAlgebra.pow_zsmul h𝔭]
+
+include 𝓟 in
+theorem spanSingleton_eq_pow_of_mul_eq (hmf : orderOf (p : ZMod m) = f)
+    (hmd : p ^ f - 1 = m * d) {ν β : ℤ[Gal(k/ℚ)]} (hν :  β * stickelbergerElement k m = m * ν) :
+    ∃ x : k, algebraMap k L x = prodGaussSum (p ^ f - 1) m d L P hζ β ∧
+      spanSingleton (𝓞 k)⁰ x = (𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ ν := by
+  obtain ⟨y, hy, hy'⟩ := spanSingleton_eq_pow_mul_stickelbergerElement L P 𝔭 𝓟 hζ hmf hmd β
+  obtain ⟨x, hx⟩ := prodGaussSum_mem L P hζ hmd (lift_galEquivZMod_eq_zero_iff_dvd.mpr ⟨_, hν⟩)
+  refine ⟨x, hx, ?_⟩
+  have : x ^ m = y := by
+    apply FaithfulSMul.algebraMap_injective k L
+    rw [map_pow, hx, hy]
+  rw [← pow_left_inj (NeZero.ne m), ← map_pow, this, hy', hν, ← nsmul_eq_mul,
+    MonoidAlgebra.pow_nsmul (by simp [IsMaximal.ne_bot_of_isIntegral_int])]
+
+end PrimePow
 
 end Stickelberger
