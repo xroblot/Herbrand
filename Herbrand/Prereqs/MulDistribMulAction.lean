@@ -98,15 +98,18 @@ theorem pow_neg (hm : IsUnit m) (θ : MonoidAlgebra ℤ G) : m ^ (-θ) = (m ^ θ
 theorem pow_sub (hm : IsUnit m) (θ θ' : MonoidAlgebra ℤ G) : m ^ (θ - θ') = m ^ θ / m ^ θ' := by
   rw [sub_eq_add_neg, pow_add hm, pow_neg hm, div_eq_mul_inv]
 
-theorem pow_zsmul (hm : IsUnit m) (n : ℤ) (θ : MonoidAlgebra ℤ G) :
+theorem pow_nsmul (hm : IsUnit m) (n : ℕ) (θ : MonoidAlgebra ℤ G) :
     m ^ (n • θ) = (m ^ θ) ^ n := by
   induction n with
   | zero => simp
   | succ n ih =>
-    rw [add_smul, one_smul, pow_add hm, ih, zpow_add_of_isUnit (isUnit_pow hm θ), zpow_one]
-  | pred n ih =>
-    rw [sub_smul, one_smul, pow_sub hm, ih, sub_eq_add_neg, zpow_add_of_isUnit (isUnit_pow hm θ),
-      zpow_neg_one, div_eq_mul_inv]
+      rw [add_smul, one_smul, pow_add hm, ih, pow_succ]
+
+theorem pow_zsmul (hm : IsUnit m) (n : ℤ) (θ : MonoidAlgebra ℤ G) :
+    m ^ (n • θ) = (m ^ θ) ^ n := by
+  obtain ⟨s, rfl | rfl⟩ := Int.eq_nat_or_neg n
+  · rw [natCast_zsmul, pow_nsmul hm, zpow_natCast]
+  · rw [neg_zsmul, natCast_zsmul, pow_neg hm, pow_nsmul hm, zpow_neg, zpow_natCast]
 
 theorem inv_pow (hm : IsUnit m) (θ : MonoidAlgebra ℤ G) : m⁻¹ ^ θ = (m ^ θ)⁻¹ :=
   (inv_eq_of_mul_eq_one_right (by rw [← mul_pow, hm.mul_inv_cancel, one_pow])).symm

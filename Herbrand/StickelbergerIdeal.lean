@@ -418,12 +418,12 @@ theorem spanSingleton_galEquivZMod_symm_apply (hmf : orderOf (p : ZMod m) = f)
 
 variable (L P hζ)
 
-include L P hζ 𝓟 in
+include 𝓟 in
 theorem spanSingleton_eq_pow_mul_stickelbergerElement (hmf : orderOf (p : ZMod m) = f)
     (hmd : p ^ f - 1 = m * d) (β : ℤ[Gal(k/ℚ)]) :
     ∃ y, algebraMap k L y = prodGaussSum (p ^ f - 1) m d L P hζ β ^ m ∧
-    spanSingleton (𝓞 k)⁰ y = (𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ (β * stickelbergerElement k m) := by
-  have h𝔭 : IsUnit (𝔭 : FractionalIdeal (𝓞 k)⁰ k) := by simp [IsMaximal.ne_bot_of_isIntegral_int 𝔭]
+      spanSingleton (𝓞 k)⁰ y = (𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ (β * stickelbergerElement k m) := by
+  have h𝔭 : IsUnit (𝔭 : FractionalIdeal (𝓞 k)⁰ k) := by simp [IsMaximal.ne_bot_of_isIntegral_int]
   induction β using MonoidAlgebra.induction_linear with
   | zero => exact ⟨1, by simp⟩
   | add α₁ α₂ h₁ h₂ =>
@@ -444,7 +444,7 @@ theorem spanSingleton_eq_pow_mul_stickelbergerElement (hmf : orderOf (p : ZMod m
 
 include 𝓟 in
 theorem spanSingleton_eq_pow_of_mul_eq (hmf : orderOf (p : ZMod m) = f)
-    (hmd : p ^ f - 1 = m * d) {ν β : ℤ[Gal(k/ℚ)]} (hν :  β * stickelbergerElement k m = m * ν) :
+    (hmd : p ^ f - 1 = m * d) {ν β : ℤ[Gal(k/ℚ)]} (hν : β * stickelbergerElement k m = m * ν) :
     ∃ x : k, algebraMap k L x = prodGaussSum (p ^ f - 1) m d L P hζ β ∧
       spanSingleton (𝓞 k)⁰ x = (𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ ν := by
   obtain ⟨y, hy, hy'⟩ := spanSingleton_eq_pow_mul_stickelbergerElement L P 𝔭 𝓟 hζ hmf hmd β
