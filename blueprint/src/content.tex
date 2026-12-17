@@ -423,11 +423,14 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 
 \begin{proposition}
   \label{prop:si_descent}
+  \lean{Stickelberger.prodGaussSum_mem}
+  \leanok
   \uses{lem:si_gamma_galE, lem:si_gamma_galK, lem:inf_eq}
   Let $\beta \in \ZZ[G]$ with $\varepsilon(\beta) = 0$. Then $\gamma(\beta) \in k^\times$.
 \end{proposition}
 
 \begin{proof}
+  \leanok
   By \ref{lem:si_gamma_galK}, $\gamma(\beta)$ is fixed by $\Gal(L/K)$, and by
   \ref{lem:si_gamma_galE} it is fixed by $\Gal(L/E)$. Hence
   $\gamma(\beta) \in K \cap E$, which is $k$ by \ref{lem:inf_eq}.

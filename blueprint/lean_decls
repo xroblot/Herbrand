@@ -35,6 +35,7 @@ Stickelberger.prodGaussSum_galF_single
 Stickelberger.apply_prodGaussSum_eq_self_of_apply_eq
 Stickelberger.prodGaussSum_galK
 Stickelberger.prodGaussSum_galK'
+Stickelberger.prodGaussSum_mem
 sum_range_pow
 bernoulli_eq_zero_of_odd
 Bernoulli.vonStaudt_clausen

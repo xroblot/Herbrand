@@ -215,7 +215,7 @@ theorem prodGaussSum_single (b : (ZMod m)ˣ) (r : ℤ) :
     Finsupp.single_eq_same]
   exact fun a _ hab ↦ by rw [Finsupp.single_eq_of_ne (by simp [hab]), zpow_zero]
 
-variable [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L]
+variable [hp' : Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L]
   [IsCyclotomicExtension {p} ℚ F] [Algebra k L]
 
 omit [Fact (Nat.Prime p)] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
@@ -248,7 +248,7 @@ omit [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [IsCyclotomicExt
   [Algebra k L] [Fact (Nat.Prime p)] [NumberField F] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
 variable {n m d} in
 theorem apply_prodGaussSum_eq_self_of_apply_eq (hmd : n = m * d) {η : L}
-    (hη : IsPrimitiveRoot η (m * p)) (τ : Gal(L/ℚ)) (hτ : τ η = η) (β : ℤ[Gal(k/ℚ)]) :
+    (hη : IsPrimitiveRoot η (p * m)) (τ : Gal(L/ℚ)) (hτ : τ η = η) (β : ℤ[Gal(k/ℚ)]) :
     τ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ β := by
   have h {i : (ZMod m)ˣ} : τ • Stickelberger.gaussSum n L P hζ ↑(d * i.val.val) =
       Stickelberger.gaussSum n L P hζ ↑(d * i.val.val) :=
@@ -318,54 +318,25 @@ theorem prodGaussSum_galK_of_eq_zero (hmd : n = m * d) (τ : Gal(L/K)) {β : ℤ
   rw [prodGaussSum_galK P hζ hmd τ e hτ, hβ]
   simp
 
+omit [IsCyclotomicExtension {p} ℚ F] in
+open IntermediateField in
 variable {n m d} in
 theorem prodGaussSum_mem (hmd : n = m * d) {β : ℤ[Gal(k/ℚ)]} (hβ : ε β = 0) :
     prodGaussSum n m d L P hζ β ∈ (algebraMap k L).range := by
   have : IsGalois ℚ L := IsCyclotomicExtension.isGalois {p * n} ℚ L
   have : IsGalois K L := IsGalois.tower_top_of_isGalois ℚ K L
-
-  have : IsCyclotomicExtension {(m * p).gcd n} ℚ k := sorry
-  let E : IntermediateField ℚ L := sorry
-  have : IsCyclotomicExtension {m * p} ℚ E := sorry
-  let : Algebra k E := sorry
-  let : Algebra F E := sorry
-  have : IsScalarTower k E L := sorry
-  have : IsScalarTower F E L := sorry
-  apply IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq (m * p) n
-    (K₁ := E) (K₂ := K) ?_ ?_
-  · intro τ
-    sorry -- to be redone with `apply_prodGaussSum_eq_self_of_apply_eq`
-  · intro τ
-    exact prodGaussSum_galK_of_eq_zero P hζ hmd τ hβ
-
-#exit
-
-  -- `E = F' ⊔ k'`, cyclotomic of level `m * p`, where `F'` and `k'` are the images of `F`, `k`
-  let F' := (IsScalarTower.toAlgHom ℚ F L).fieldRange
-  have : IsCyclotomicExtension {p} ℚ F' := .equiv _ ℚ F (AlgHom.equivFieldRange _)
-  let k' := (IsScalarTower.toAlgHom ℚ k L).fieldRange
-  have : IsCyclotomicExtension {m} ℚ k' := .equiv _ ℚ k (AlgHom.equivFieldRange _)
-  let E := F' ⊔ k'
-  have : IsCyclotomicExtension {m * p} ℚ E := by
-    rw [mul_comm, ← hpm.lcm_eq_mul]
-    exact IntermediateField.isCyclotomicExtension_lcm_sup ℚ L p m F' k'
-  let : Algebra F E :=
-    ((algebraMap F L).codRestrict E fun y ↦ le_sup_left (b := k') ⟨y, rfl⟩).toAlgebra
-  have : IsScalarTower F E L := .of_algebraMap_eq fun _ ↦ rfl
-  let : Algebra k E :=
-    ((algebraMap k L).codRestrict E fun y ↦ le_sup_right (a := F') ⟨y, rfl⟩).toAlgebra
-  have : IsScalarTower k E L := .of_algebraMap_eq fun _ ↦ rfl
-  have : IsCyclotomicExtension {n.gcd (m * p)} ℚ k := by
-    rwa [Nat.Coprime.gcd_mul _ hpm.symm, Nat.gcd_eq_right (Dvd.intro d hmd.symm),
-      (Fact.out : n.Coprime p), mul_one]
-  refine IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq n (m * p) (K₁ := K) (K₂ := E)
-    (fun τ ↦ ?_) fun τ ↦ prodGaussSum_galE P hζ hmd τ β
-  obtain ⟨e, he⟩ : ∃ e : (ZMod p)ˣ,
-      τ • algebraMap (𝓞 F) (𝓞 L) ζ = algebraMap (𝓞 F) (𝓞 L) ζ ^ e.val.val := by
-    have hζ' : IsPrimitiveRoot (algebraMap (𝓞 F) L ζ) p :=
-      hζ.map_of_injective (FaithfulSMul.algebraMap_injective _ _)
-    exact ⟨hζ'.autToPow K τ, RingOfIntegers.coe_injective (hζ'.autToPow_spec K τ).symm⟩
-  rw [prodGaussSum_galK P hζ hmd τ e he, hβ, ZMod.val_zero, mul_zero, pow_zero, one_mul]
+  have : IsCyclotomicExtension {(p * m).gcd n} ℚ k := by
+    rwa [hp'.out.symm.gcd_mul_left_cancel, hmd, Nat.gcd_mul_right_right]
+  let η := (zeta (p * n) ℚ L) ^ d
+  have hη : IsPrimitiveRoot η (p * m) :=
+    (zeta_spec (p * n) ℚ L).pow (NeZero.pos _) (by rw [hmd, ← mul_rotate'])
+  let E : IntermediateField ℚ L := ℚ⟮η⟯
+  have : IsCyclotomicExtension {p * m} ℚ E := hη.intermediateField_adjoin_isCyclotomicExtension ℚ
+  refine IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq (p * m) n
+    (K₁ := E) (fun τ ↦ ?_) (fun τ ↦ prodGaussSum_galK_of_eq_zero P hζ hmd τ hβ)
+  rw [← AlgEquiv.restrictScalars_apply ℚ]
+  apply apply_prodGaussSum_eq_self_of_apply_eq P hζ hmd hη
+  simpa using τ.commutes ⟨_, mem_adjoin_simple_self ℚ _⟩
 
 end GaussSums
 
