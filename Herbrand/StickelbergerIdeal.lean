@@ -169,23 +169,23 @@ section GaussSums
 
 open Ideal
 
-variable {p : ℕ} [Fact p.Prime] (n m d : ℕ) [NeZero n] [NeZero m]
+variable {p : ℕ} [Fact p.Prime] [NeZero p] {n m d : ℕ} [NeZero n] [NeZero m]
 
 variable {F K L : Type*} [Field F] [NumberField F] [Field K] [NumberField K] [Field L]
   [NumberField L] [Algebra F L] [Algebra K L] [IsCyclotomicExtension {n} ℚ K]
   {k : Type*} [Field k] [NumberField k] [IsCyclotomicExtension {m} ℚ k]
 
-variable (P : Ideal (𝓞 K)) [P.HasTeichmullerLift n] [NeZero p] [NeZero P] [CharP (𝓞 K ⧸ P) p]
-  [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})]
+variable {P : Ideal (𝓞 K)} [NeZero P] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})]
+  [CharP (𝓞 K ⧸ P) p] [P.HasTeichmullerLift n]
 
-variable {ζ : 𝓞 F} (hζ : IsPrimitiveRoot ζ p)
+variable {ζ : 𝓞 F} {hζ : IsPrimitiveRoot ζ p}
 
 local notation3 "ε" => MonoidAlgebra.lift ℤ (ZMod m) Gal(k/ℚ)
   ((Units.coeHom (ZMod m)).comp (galEquivZMod m k).toMonoidHom)
 
 local notation3 "σ[" a ", " r "]" => MonoidAlgebra.single ((galEquivZMod m k).symm a) (r : ℤ)
 
-variable (L) in
+variable (n m d L P hζ) in
 /-- The product of Gauss sums `γ(β) = ∏_b g_{d ⟨b⟩} ^ r_b` for `β = ∑ r_b σ_b`. -/
 noncomputable def prodGaussSum (β : ℤ[Gal(k/ℚ)]) : L :=
   ∏ b : (ZMod m)ˣ,
@@ -215,40 +215,9 @@ theorem prodGaussSum_single (b : (ZMod m)ˣ) (r : ℤ) :
     Finsupp.single_eq_same]
   exact fun a _ hab ↦ by rw [Finsupp.single_eq_of_ne (by simp [hab]), zpow_zero]
 
-variable [hp' : Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L]
-  [IsCyclotomicExtension {p} ℚ F] [Algebra k L]
-
-omit [Fact (Nat.Prime p)] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
-variable {n m d} in
-theorem prodGaussSum_galF_single [Normal ℚ k] (hmd : n = m * d) (σ : Gal(L/F)) {a : (ZMod m)ˣ}
-    (hσ : galEquivZMod m k ((σ.restrictScalars ℚ).restrictNormal k) = a) (b : (ZMod m)ˣ) (r : ℤ) :
-    σ (prodGaussSum n m d L P hζ σ[b, r]) = prodGaussSum n m d L P hζ σ[a * b, r] := by
-  have : IsGalois ℚ k := isGalois {m} ℚ k
-  rw [prodGaussSum_single, map_zpow₀, ← AlgEquiv.smul_def, ← RingOfIntegers.coe_smul',
-    smul_gaussSum_eq_mul_galToZModUnits, prodGaussSum_single, mul_assoc]
-  congr 2
-  refine gaussSum_mul_congr hmd ?_
-  push_cast
-  rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_val, mul_comm, ← hσ,
-    galEquivZMod_restrictNormal_eq_unitsMap_galToZModUnits p ⟨d, hmd⟩, ZMod.unitsMap_val]
-
-variable {n m d} in
-theorem prodGaussSum_galF [Normal ℚ k] (hmd : n = m * d) (σ : Gal(L/F)) {a : (ZMod m)ˣ}
-    (hσ : galEquivZMod m k ((σ.restrictScalars ℚ).restrictNormal k) = a) (β : ℤ[Gal(k/ℚ)]) :
-    σ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ (σ[a, 1] * β) := by
-  have : IsGalois ℚ k := isGalois {m} ℚ k
-  induction β using MonoidAlgebra.induction_linear with
-  | zero => simp
-  | add α₁ α₂ h₁ h₂ => rw [prodGaussSum_add, mul_add, prodGaussSum_add, map_mul, h₁, h₂]
-  | single g r =>
-    obtain ⟨b, rfl⟩ : ∃ b, g = (galEquivZMod m k).symm b := ⟨(galEquivZMod m k g), by simp⟩
-    rw [prodGaussSum_galF_single P _ hmd _ hσ, MonoidAlgebra.single_mul_single, map_mul, one_mul]
-
-omit [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [IsCyclotomicExtension {p} ℚ F]
-  [Algebra k L] [Fact (Nat.Prime p)] [NumberField F] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
-variable {n m d} in
+omit [Fact (Nat.Prime p)] [NumberField F] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
 theorem apply_prodGaussSum_eq_self_of_apply_eq (hmd : n = m * d) {η : L}
-    (hη : IsPrimitiveRoot η (p * m)) (τ : Gal(L/ℚ)) (hτ : τ η = η) (β : ℤ[Gal(k/ℚ)]) :
+    (hη : IsPrimitiveRoot η (p * m)) {τ : Gal(L/ℚ)} (hτ : τ η = η) (β : ℤ[Gal(k/ℚ)]) :
     τ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ β := by
   have h {i : (ZMod m)ˣ} : τ • Stickelberger.gaussSum n L P hζ ↑(d * i.val.val) =
       Stickelberger.gaussSum n L P hζ ↑(d * i.val.val) :=
@@ -256,10 +225,7 @@ theorem apply_prodGaussSum_eq_self_of_apply_eq (hmd : n = m * d) {η : L}
   rw [prodGaussSum, map_prod]
   simp_rw [map_zpow₀, ← AlgEquiv.smul_def, ← RingOfIntegers.coe_smul', ← Nat.cast_mul, h]
 
-omit [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [IsCyclotomicExtension {p} ℚ F]
-  [Algebra k L] in
-variable {n m d} in
-theorem prodGaussSum_galK' (τ : Gal(L/K)) (e : (ZMod p)ˣ)
+theorem prodGaussSum_galK' {τ : Gal(L/K)} {e : (ZMod p)ˣ}
     (hτ : τ • algebraMap (𝓞 F) (𝓞 L) ζ = algebraMap (𝓞 F) (𝓞 L) ζ ^ e.val.val)
     (β : ℤ[Gal(k/ℚ)]) :
     τ (prodGaussSum n m d L P hζ β) =
@@ -287,16 +253,13 @@ theorem prodGaussSum_galK' (τ : Gal(L/K)) (e : (ZMod p)ˣ)
     simp_rw [MonoidAlgebra.coeff_single, Finsupp.single_apply, ite_mul, zero_mul,
       EmbeddingLike.apply_eq_iff_eq, Fintype.sum_ite_eq']
 
-omit [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [IsCyclotomicExtension {p} ℚ F]
-  [Algebra k L] in
-variable {n m d} in
-theorem prodGaussSum_galK (hmd : n = m * d) (τ : Gal(L/K)) (e : (ZMod p)ˣ)
+theorem prodGaussSum_galK (hmd : n = m * d) {τ : Gal(L/K)} {e : (ZMod p)ˣ}
     (hτ : τ • algebraMap (𝓞 F) (𝓞 L) ζ = algebraMap (𝓞 F) (𝓞 L) ζ ^ e.val.val)
     (β : ℤ[Gal(k/ℚ)]) :
     τ (prodGaussSum n m d L P hζ β) =
       algebraMap (𝓞 K) L (MulChar.teichmuller P n (e.map (ZMod.castHom dvd_rfl (𝓞 K ⧸ P))).val) ^
         (d * (ε β).val) * prodGaussSum n m d L P hζ β := by
-  rw [prodGaussSum_galK' P _ _ e hτ, ← zpow_natCast, lift_galEquivZMod_apply,
+  rw [prodGaussSum_galK' hτ, ← zpow_natCast, lift_galEquivZMod_apply,
     ← MulChar.ringHomComp_apply, ← MulChar.zpow_apply_coe', ← MulChar.zpow_apply_coe']
   congr 2
   rw [zpow_eq_zpow_iff_modEq, Nat.cast_mul, ← MulChar.ringHomCompHom_apply,
@@ -304,9 +267,6 @@ theorem prodGaussSum_galK (hmd : n = m * d) (τ : Gal(L/K)) (e : (ZMod p)ˣ)
     MulChar.orderOf_teichmuller, hmd, Nat.cast_mul, mul_comm _ (d : ℤ)]
   exact Int.ModEq.mul_left' <| by simp [← ZMod.intCast_eq_intCast_iff]
 
-omit [Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [IsCyclotomicExtension {p} ℚ F]
-  [Algebra k L] in
-variable {n m d} in
 theorem prodGaussSum_galK_of_eq_zero (hmd : n = m * d) (τ : Gal(L/K)) {β : ℤ[Gal(k/ℚ)]}
     (hβ : ε β = 0) :
     τ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ β := by
@@ -315,12 +275,44 @@ theorem prodGaussSum_galK_of_eq_zero (hmd : n = m * d) (τ : Gal(L/K)) {β : ℤ
     have hζ' : IsPrimitiveRoot (algebraMap (𝓞 F) L ζ) p :=
       hζ.map_of_injective (FaithfulSMul.algebraMap_injective _ _)
     exact ⟨hζ'.autToPow K τ, RingOfIntegers.coe_injective (hζ'.autToPow_spec K τ).symm⟩
-  rw [prodGaussSum_galK P hζ hmd τ e hτ, hβ]
+  rw [prodGaussSum_galK hmd hτ, hβ]
   simp
 
-omit [IsCyclotomicExtension {p} ℚ F] in
+section
+
+variable [hp' : Fact (n.Coprime p)] [IsCyclotomicExtension {p * n} ℚ L] [Algebra k L]
+
+section
+
+variable [IsCyclotomicExtension {p} ℚ F]
+
+omit [Fact (Nat.Prime p)] [P.IsMaximal] [P.LiesOver (span {(p : ℤ)})] in
+theorem prodGaussSum_galF_single [Normal ℚ k] (hmd : n = m * d) {σ : Gal(L/F)} {a : (ZMod m)ˣ}
+    (hσ : galEquivZMod m k ((σ.restrictScalars ℚ).restrictNormal k) = a) (b : (ZMod m)ˣ) (r : ℤ) :
+    σ (prodGaussSum n m d L P hζ σ[b, r]) = prodGaussSum n m d L P hζ σ[a * b, r] := by
+  have : IsGalois ℚ k := isGalois {m} ℚ k
+  rw [prodGaussSum_single, map_zpow₀, ← AlgEquiv.smul_def, ← RingOfIntegers.coe_smul',
+    smul_gaussSum_eq_mul_galToZModUnits, prodGaussSum_single, mul_assoc]
+  congr 2
+  refine gaussSum_mul_congr hmd ?_
+  push_cast
+  rw [ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, ZMod.natCast_val, mul_comm, ← hσ,
+    galEquivZMod_restrictNormal_eq_unitsMap_galToZModUnits p ⟨d, hmd⟩, ZMod.unitsMap_val]
+
+theorem prodGaussSum_galF [Normal ℚ k] (hmd : n = m * d) {σ : Gal(L/F)} {a : (ZMod m)ˣ}
+    (hσ : galEquivZMod m k ((σ.restrictScalars ℚ).restrictNormal k) = a) (β : ℤ[Gal(k/ℚ)]) :
+    σ (prodGaussSum n m d L P hζ β) = prodGaussSum n m d L P hζ (σ[a, 1] * β) := by
+  have : IsGalois ℚ k := isGalois {m} ℚ k
+  induction β using MonoidAlgebra.induction_linear with
+  | zero => simp
+  | add α₁ α₂ h₁ h₂ => rw [prodGaussSum_add, mul_add, prodGaussSum_add, map_mul, h₁, h₂]
+  | single g r =>
+    obtain ⟨b, rfl⟩ : ∃ b, g = (galEquivZMod m k).symm b := ⟨(galEquivZMod m k g), by simp⟩
+    rw [prodGaussSum_galF_single hmd hσ, MonoidAlgebra.single_mul_single, map_mul, one_mul]
+
+end
+
 open IntermediateField in
-variable {n m d} in
 theorem prodGaussSum_mem (hmd : n = m * d) {β : ℤ[Gal(k/ℚ)]} (hβ : ε β = 0) :
     prodGaussSum n m d L P hζ β ∈ (algebraMap k L).range := by
   have : IsGalois ℚ L := IsCyclotomicExtension.isGalois {p * n} ℚ L
@@ -333,10 +325,12 @@ theorem prodGaussSum_mem (hmd : n = m * d) {β : ℤ[Gal(k/ℚ)]} (hβ : ε β =
   let E : IntermediateField ℚ L := ℚ⟮η⟯
   have : IsCyclotomicExtension {p * m} ℚ E := hη.intermediateField_adjoin_isCyclotomicExtension ℚ
   refine IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq (p * m) n
-    (K₁ := E) (fun τ ↦ ?_) (fun τ ↦ prodGaussSum_galK_of_eq_zero P hζ hmd τ hβ)
+    (K₁ := E) (fun τ ↦ ?_) (fun τ ↦ prodGaussSum_galK_of_eq_zero hmd τ hβ)
   rw [← AlgEquiv.restrictScalars_apply ℚ]
-  apply apply_prodGaussSum_eq_self_of_apply_eq P hζ hmd hη
+  apply apply_prodGaussSum_eq_self_of_apply_eq hmd hη
   simpa using τ.commutes ⟨_, mem_adjoin_simple_self ℚ _⟩
+
+end
 
 end GaussSums
 
