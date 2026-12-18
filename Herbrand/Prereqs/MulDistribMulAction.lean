@@ -22,28 +22,38 @@ In a commutative group, the hypothesis `IsUnit m` is given by `Group.isUnit m`.
 
 public section
 
+section IsUnit
+
+variable {α β F : Type*} [DivisionMonoid α] [DivisionMonoid β] [FunLike F α β]
+  [MonoidHomClass F α β] {a : α}
+
+theorem IsUnit.zpow (ha : IsUnit a) (n : ℤ) :
+    IsUnit (a ^ n) := by
+  obtain ⟨u, rfl⟩ := ha
+  rw [← Units.val_zpow_eq_zpow_val]
+  exact (u ^ n).isUnit
+
+theorem IsUnit.zpow_add (ha : IsUnit a) (m n : ℤ) :
+    a ^ (m + n) = a ^ m * a ^ n := by
+  obtain ⟨u, rfl⟩ := ha
+  simp only [← Units.val_zpow_eq_zpow_val, _root_.zpow_add, Units.val_mul]
+
+theorem IsUnit.map_inv (ha : IsUnit a) (φ : F) :
+    φ a⁻¹ = (φ a)⁻¹ :=
+  (inv_eq_of_mul_eq_one_right (by rw [← map_mul, ha.mul_inv_cancel, map_one])).symm
+
+theorem IsUnit.map_zpow (ha : IsUnit a) (φ : F) (n : ℤ) :
+    φ (a ^ n) = φ a ^ n := by
+  cases n with
+  | ofNat n => simp
+  | negSucc n => rw [zpow_negSucc, zpow_negSucc, (ha.pow _).map_inv φ, map_pow]
+
+end IsUnit
+
 variable {G M : Type*} [Monoid G] [DivisionCommMonoid M] [MulDistribMulAction G M] {m : M}
 
 private theorem isUnit_smul' (g : G) (hm : IsUnit m) : IsUnit (g • m) :=
   hm.map (MulDistribMulAction.toMonoidHom M g)
-
-private theorem smul_inv_of_isUnit (g : G) (hm : IsUnit m) : g • m⁻¹ = (g • m)⁻¹ :=
-  (inv_eq_of_mul_eq_one_right (by rw [← smul_mul', hm.mul_inv_cancel, smul_one])).symm
-
-private theorem smul_zpow_of_isUnit (g : G) (hm : IsUnit m) (n : ℤ) :
-    g • m ^ n = (g • m) ^ n := by
-  cases n with
-  | ofNat n => simp [smul_pow']
-  | negSucc n => rw [zpow_negSucc, zpow_negSucc, smul_inv_of_isUnit g (hm.pow _), smul_pow']
-
-private theorem isUnit_zpow (hm : IsUnit m) (n : ℤ) : IsUnit (m ^ n) := by
-  obtain ⟨u, rfl⟩ := hm
-  rw [← Units.val_zpow_eq_zpow_val]
-  exact (u ^ n).isUnit
-
-private theorem zpow_add_of_isUnit (hm : IsUnit m) (a b : ℤ) : m ^ (a + b) = m ^ a * m ^ b := by
-  obtain ⟨u, rfl⟩ := hm
-  simp only [← Units.val_zpow_eq_zpow_val, zpow_add, Units.val_mul]
 
 namespace MonoidAlgebra
 
@@ -77,7 +87,7 @@ theorem mul_pow (m m' : M) (θ : MonoidAlgebra ℤ G) : (m * m') ^ θ = m ^ θ *
 theorem pow_add (hm : IsUnit m) (θ θ' : MonoidAlgebra ℤ G) : m ^ (θ + θ') = m ^ θ * m ^ θ' := by
   simp_rw [pow_def, coeff_add]
   exact Finsupp.prod_add_index' (fun _ ↦ zpow_zero _)
-    fun g ↦ zpow_add_of_isUnit (isUnit_smul' g hm)
+    fun g ↦ (isUnit_smul' g hm).zpow_add
 
 theorem pow_sum {ι : Type*} (hm : IsUnit m) (s : Finset ι) (θ : ι → MonoidAlgebra ℤ G) :
     m ^ (∑ i ∈ s, θ i) = ∏ i ∈ s, m ^ θ i := by
@@ -90,7 +100,7 @@ theorem isUnit_pow (hm : IsUnit m) (θ : MonoidAlgebra ℤ G) : IsUnit (m ^ θ) 
   induction θ using induction_linear with
   | zero => simp
   | add θ θ' h h' => rw [pow_add hm]; exact h.mul h'
-  | single g n => rw [pow_single]; exact isUnit_zpow (isUnit_smul' g hm) n
+  | single g n => rw [pow_single]; exact (isUnit_smul' g hm).zpow n
 
 theorem pow_neg (hm : IsUnit m) (θ : MonoidAlgebra ℤ G) : m ^ (-θ) = (m ^ θ)⁻¹ :=
   (inv_eq_of_mul_eq_one_right (by rw [← pow_add hm, add_neg_cancel, pow_zero])).symm
@@ -120,11 +130,12 @@ theorem smul_pow (hm : IsUnit m) (g : G) (θ : MonoidAlgebra ℤ G) :
   | zero => simp
   | add θ θ' h h' => rw [pow_add hm, smul_mul', h, h', mul_add, pow_add hm]
   | single h n =>
-    rw [single_mul_single, one_mul, pow_single, pow_single, mul_smul,
-      smul_zpow_of_isUnit g (isUnit_smul' h hm)]
+    rw [single_mul_single, one_mul, pow_single, pow_single, mul_smul]
+    exact (isUnit_smul' h hm).map_zpow (MulDistribMulAction.toMonoidHom M g) n
 
 /-- Multiplication in `ℤ[G]` acts in the reversed order, since `G` acts on the left. -/
-theorem pow_mul (hm : IsUnit m) (θ θ' : MonoidAlgebra ℤ G) : m ^ (θ * θ') = (m ^ θ') ^ θ := by
+theorem pow_mul (hm : IsUnit m) (θ θ' : MonoidAlgebra ℤ G) :
+    m ^ (θ * θ') = (m ^ θ') ^ θ := by
   induction θ using induction_linear with
   | zero => simp
   | add θ₁ θ₂ h₁ h₂ => rw [add_mul, pow_add hm, pow_add (isUnit_pow hm θ'), h₁, h₂]
@@ -133,4 +144,19 @@ theorem pow_mul (hm : IsUnit m) (θ θ' : MonoidAlgebra ℤ G) : m ^ (θ * θ') 
       smul_mul_assoc, pow_zsmul hm, pow_zsmul (isUnit_pow hm θ'), ← smul_pow hm, pow_single,
       zpow_one]
 
+theorem map_pow {N F : Type*} [DivisionCommMonoid N] [MulDistribMulAction G N] [FunLike F M N]
+    [MonoidHomClass F M N] (φ : F) (hφ : ∀ (g : G) (x : M), φ (g • x) = g • φ x) (hm : IsUnit m)
+    (θ : MonoidAlgebra ℤ G) :
+    φ (m ^ θ) = φ m ^ θ := by
+  induction θ using induction_linear with
+  | zero => simp
+  | add α₁ α₂ h₁ h₂ => rw [pow_add hm, pow_add (hm.map φ), map_mul, h₁, h₂]
+  | single g r =>
+    rw [pow_single, pow_single, (isUnit_smul' g hm).map_zpow, hφ]
+
 end MonoidAlgebra
+
+attribute [local instance] Units.mulDistribMulActionRight in
+theorem Units.val_monoidAlgebra_pow (u : Mˣ) (θ : MonoidAlgebra ℤ G) :
+    ((u ^ θ : Mˣ) : M) = (u : M) ^ θ :=
+  MonoidAlgebra.map_pow (Units.coeHom M) (fun _ _ ↦ rfl) (Group.isUnit u) θ

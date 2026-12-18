@@ -11,6 +11,7 @@ public import Herbrand.Prereqs.MulDistribMulAction
 public import Herbrand.Prereqs.Normal
 public import Herbrand.Prereqs.Stickelberger
 public import Mathlib.Algebra.GroupWithZero.Torsion
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
 
 /-!
 # Stickelberger's theorem for the Stickelberger ideal
@@ -125,8 +126,8 @@ theorem lift_galEquivZMod_eq_zero_iff_dvd {β : ℤ[Gal(k/ℚ)]} :
 noncomputable def stickelbergerIdeal : Ideal ℤ[Gal(k/ℚ)] :=
   (Ideal.span {stickelbergerElement k m}).colon {(m : ℤ[Gal(k/ℚ)])}
 
-variable {k} in
-theorem mem_stickelbergerIdeal (ν : ℤ[Gal(k/ℚ)]) :
+variable {k m} in
+theorem mem_stickelbergerIdeal {ν : ℤ[Gal(k/ℚ)]} :
     ν ∈ stickelbergerIdeal k m ↔ ∃ β, m * ν = β * stickelbergerElement k m := by
   have : IsAbelianGalois ℚ k := IsCyclotomicExtension.isAbelianGalois {m} ℚ k
   simp [stickelbergerIdeal, Submodule.mem_colon_singleton, Ideal.mem_span_singleton', eq_comm,
@@ -161,7 +162,7 @@ variable {m} in
 theorem stickelbergerElementSmooth_mem_stickelbergerIdeal {c : ℤ} (hc : IsCoprime c m) :
     stickelbergerElementSmooth k m c ∈ stickelbergerIdeal k m := by
   obtain ⟨a, ha⟩ := (ZMod.isUnit_intCast_iff_isCoprime c m).mpr hc.symm
-  exact (mem_stickelbergerIdeal _ _).mpr ⟨c - σ[a, 1],
+  exact mem_stickelbergerIdeal.mpr ⟨c - σ[a, 1],
     natCast_mul_stickelbergerElementSmooth _ ha⟩
 
 end GroupRing
@@ -457,5 +458,125 @@ theorem spanSingleton_eq_pow_of_mul_eq (hmf : orderOf (p : ZMod m) = f)
     MonoidAlgebra.pow_nsmul (by simp [IsMaximal.ne_bot_of_isIntegral_int])]
 
 end PrimePow
+
+section Principal
+
+open Ideal FractionalIdeal IntermediateField
+
+open scoped nonZeroDivisors
+
+variable {p : ℕ} [hp : Fact p.Prime] [Fact (Odd p)]
+
+local notation3 "𝒑" => span {(p : ℤ)}
+
+theorem isPrincipal_pow_of_mem_stickelbergerIdeal_of_orderOf_eq {f d m : ℕ} [NeZero f] [NeZero m]
+    {k : Type*} [Field k] [NumberField k] [IsCyclotomicExtension {m} ℚ k] (L : Type*) [Field L]
+    [NumberField L] [IsCyclotomicExtension {p * (p ^ f - 1)} ℚ L] [Algebra k L]
+    (𝔭 : Ideal (𝓞 k)) [𝔭.IsMaximal] [𝔭.LiesOver (span {(p : ℤ)})]
+    (hmf : orderOf (p : ZMod m) = f) (hmd : p ^ f - 1 = m * d) {ν : ℤ[Gal(k/ℚ)]}
+    (hν : ν ∈ stickelbergerIdeal k m) :
+    (↑((𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ ν) : Submodule (𝓞 k) k).IsPrincipal := by
+  have : NeZero (p ^ f -  1) :=
+    ⟨Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (NeZero.ne f) hp.out.one_lt)⟩
+  have : Fact ((p ^ f - 1).Coprime p) := ⟨by
+    rw [← Nat.coprime_pow_right_iff (NeZero.pos f), Nat.coprime_self_sub_left NeZero.one_le]
+    exact Nat.gcd_one_left _⟩
+  have := isAbelianGalois {p * (p ^ f - 1)} ℚ L
+  let ξ := IsCyclotomicExtension.zeta (p * (p ^ f - 1)) ℚ L
+  have hξ := IsCyclotomicExtension.zeta_spec (p * (p ^ f - 1)) ℚ L
+  let ζ := ξ ^ (p ^ f - 1)
+  have hζ : IsPrimitiveRoot ζ p := hξ.pow (NeZero.pos _) (by rw [mul_comm])
+  let F := ℚ⟮ζ⟯
+  have : IsCyclotomicExtension {p} ℚ F := hζ.intermediateField_adjoin_isCyclotomicExtension ℚ
+  let η := ξ ^ p
+  have hη : IsPrimitiveRoot η (p ^ f - 1) := hξ.pow (NeZero.pos _) rfl
+  let K := ℚ⟮η⟯
+  have : IsCyclotomicExtension {p ^ f - 1} ℚ K :=
+    hη.intermediateField_adjoin_isCyclotomicExtension ℚ
+  obtain ⟨𝓟, h𝓟, _⟩ := exists_maximal_ideal_liesOver_of_isIntegral (S := 𝓞 L) 𝔭
+  have : 𝓟.LiesOver 𝒑 := LiesOver.trans 𝓟 𝔭 𝒑
+  let P := under (𝓞 K) 𝓟
+  have : P.HasTeichmullerLift (p ^ f - 1) := hasTeichmullerLift P
+  have hP : P.LiesOver 𝒑 := under_liesOver_of_liesOver (𝓞 K) 𝓟 𝒑
+  have : CharP (𝓞 K ⧸ P) p := by
+    refine ringChar.of_eq ?_
+    rw [Ideal.ringChar_quot P, ← (liesOver_iff _ _).mp hP, absNorm_eq_natCard, Int.card_ideal_quot]
+  obtain ⟨β, hβ⟩ := mem_stickelbergerIdeal.mp hν
+  obtain ⟨y, hy, hy'⟩ := spanSingleton_eq_pow_of_mul_eq L P 𝔭 𝓟
+    (zeta_spec p ℚ F).toInteger_isPrimitiveRoot hmf hmd hβ.symm
+  exact (isPrincipal_iff _).mpr ⟨y, hy'.symm⟩
+
+theorem isPrincipal_pow_of_mem_stickelbergerIdeal {m : ℕ} [NeZero m] {k : Type*} [Field k]
+    [NumberField k] [IsCyclotomicExtension {m} ℚ k] (𝔭 : Ideal (𝓞 k)) [𝔭.IsMaximal]
+    [𝔭.LiesOver (span {(p : ℤ)})] (hmp : p.Coprime m) {ν : ℤ[Gal(k/ℚ)]}
+    (hν : ν ∈ stickelbergerIdeal k m) :
+    (↑((𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ ν) : Submodule (𝓞 k) k).IsPrincipal := by
+  set f := orderOf (p : ZMod m) with f_def
+  let d := (p ^ f - 1) / m
+  have h_mdiv : m ∣ p ^ f - 1 := by
+    refine (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ hp.out.pos)).mp ?_
+    rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, pow_orderOf_eq_one, Nat.cast_one]
+  have hmd : p ^ f - 1 = m * d := Nat.eq_mul_of_div_eq_right h_mdiv rfl
+  have : NeZero f := ⟨by
+    rw [f_def, ← ZMod.coe_unitOfCoprime p hmp, orderOf_units]
+    exact orderOf_ne_zero_iff.mpr <| isOfFinOrder_of_finite _⟩
+  have : NeZero (p ^ f - 1) :=
+      ⟨Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (NeZero.ne f) hp.out.one_lt)⟩
+  obtain ⟨ξ, hξ⟩ :=
+    HasEnoughRootsOfUnity.exists_isPrimitiveRoot (AlgebraicClosure k) (p * (p ^ f - 1))
+  let L := ℚ⟮ξ⟯
+  have : NumberField L :=
+    { to_finiteDimensional := adjoin.finiteDimensional <| hξ.isIntegral (NeZero.pos _) }
+  have : IsCyclotomicExtension {p * (p ^ f - 1)} ℚ L :=
+    hξ.intermediateField_adjoin_isCyclotomicExtension ℚ
+  let η := (zeta (p * (p ^ f - 1)) ℚ L) ^ (p * d)
+  have hη : IsPrimitiveRoot η m :=
+    (zeta_spec (p * (p ^ f - 1)) ℚ L).pow (NeZero.pos _) <| by rw [hmd, mul_comm m, mul_assoc]
+  let k₀ := ℚ⟮η⟯
+  have : IsCyclotomicExtension {m} ℚ k₀ := hη.intermediateField_adjoin_isCyclotomicExtension ℚ
+  let : Algebra k L := ((algebraMap k₀ L).comp (algEquiv {m} ℚ k k₀ : k →+* k₀)).toAlgebra
+  exact isPrincipal_pow_of_mem_stickelbergerIdeal_of_orderOf_eq L 𝔭 f_def.symm hmd hν
+
+end Principal
+
+section ClassGroup
+
+variable {m : ℕ} [NeZero m] {k : Type*} [Field k] [NumberField k] [IsCyclotomicExtension {m} ℚ k]
+
+attribute [local instance] Units.mulDistribMulActionRight in
+theorem pow_eq_one_of_mem_stickelbergerIdeal {ν : ℤ[Gal(k/ℚ)]} (hν : ν ∈ stickelbergerIdeal k m)
+    (C : ClassGroup (𝓞 k)) :
+    C ^ ν = 1 := by
+  induction C using ClassGroup.induction_on_not_dvd
+    (hJ := (by simpa using NeZero.ne m : Ideal.span {(2 * m : 𝓞 k)} ≠ ⊥)) with
+  | one => rw [MonoidAlgebra.one_pow]
+  | mul 𝔭 C h𝔭 h𝔭J hC =>
+    have : NeZero 𝔭.val := ⟨nonZeroDivisors.coe_ne_zero 𝔭⟩
+    have : 𝔭.val.IsMaximal := Ideal.isMaximal_of_isPrime_of_ne_bot 𝔭.val (NeZero.ne _)
+    let p := (Ideal.under ℤ 𝔭.val).absNorm
+    have hp : Fact p.Prime := ⟨Nat.absNorm_under_prime _⟩
+    have hp' : ¬ p ∣ 2 * m := by
+      rw [← Int.natCast_dvd_natCast, ← Int.cast_mem_ideal_iff, ← Ideal.dvd_span_singleton]
+      exact_mod_cast h𝔭J
+    have : Fact (Odd p) := ⟨by
+      contrapose hp'
+      have := hp.out.eq_two_or_odd'.resolve_right hp'
+      exact this ▸ Nat.dvd_mul_right 2 m⟩
+    have hpm : p.Coprime m := by grind [hp.out.coprime_iff_not_dvd]
+    rw [MonoidAlgebra.mul_pow, hC, mul_one, ← ClassGroup.mk_mk0 k,
+      ← MonoidAlgebra.map_pow _ (fun g I ↦ (ClassGroup.smul_mk' g I).symm) (Group.isUnit _),
+      ClassGroup.mk_eq_one_iff, Units.val_monoidAlgebra_pow]
+    exact isPrincipal_pow_of_mem_stickelbergerIdeal 𝔭.val (p := p) hpm hν
+
+variable (k m) in
+theorem pow_stickelbergerElement_eq_one' (C : ClassGroup (𝓞 k)) :
+    C ^ stickelbergerElement k m = 1 :=
+  pow_eq_one_of_mem_stickelbergerIdeal (mem_stickelbergerIdeal.mpr ⟨m, rfl⟩) C
+
+theorem pow_stickelbergerElementSmooth_eq_one {c : ℤ} (hc : IsCoprime c m) (C : ClassGroup (𝓞 k)) :
+    C ^ stickelbergerElementSmooth k m c = 1 :=
+  pow_eq_one_of_mem_stickelbergerIdeal (stickelbergerElementSmooth_mem_stickelbergerIdeal k hc) C
+
+end ClassGroup
 
 end Stickelberger

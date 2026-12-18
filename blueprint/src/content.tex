@@ -208,7 +208,9 @@ from \ref{lem:si_smul_stickelberger}.
 
 \begin{definition}
   \label{def:si_groupRing_action}
-  \lean{MonoidAlgebra.pow_def, MonoidAlgebra.pow_add, MonoidAlgebra.pow_mul, MonoidAlgebra.mul_pow}
+  \lean{MonoidAlgebra.pow_def, MonoidAlgebra.pow_add, MonoidAlgebra.pow_mul, MonoidAlgebra.mul_pow,
+    MonoidAlgebra.map_pow}
+  \leanok
   Let $M$ be an abelian group, written multiplicatively, on which $G$ acts by group
   automorphisms. For $x \in M$ and $\nu = \sum_{\sigma \in G} n_\sigma \sigma \in \ZZ[G]$, we set
   \[
@@ -527,6 +529,9 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 
 \begin{theorem}
   \label{thm:si_principal}
+  \lean{Stickelberger.isPrincipal_pow_of_mem_stickelbergerIdeal,
+    Stickelberger.isPrincipal_pow_of_mem_stickelbergerIdeal_of_orderOf_eq}
+  \leanok
   \uses{prop:si_local, def:si_stickelberger_ideal, thm:stickelberger}
   Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$, let $p$ be an odd prime with
   $p \nmid m$ and let $\fp$ be a maximal ideal of $\cO_k$ above $p$. Then for every $\nu$ in
@@ -534,6 +539,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   This is the reduction used for \ref{thm:stickelberger} in the Stickelberger PR. Let $f$ be
   the order of $p$ modulo $m$ and $q = p^f$. The field $L = \QQ(\zeta_{p(q-1)})$ contains a
   subfield $k_0 = \QQ(\zeta_m)$, and an isomorphism $k_0 \cong k$ commutes with the action of
@@ -546,6 +552,8 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \begin{theorem}
   \label{thm:si_annihilates}
   \uses{thm:si_principal, lem:class_coprime_rep, def:si_groupRing_action}
+  \lean{Stickelberger.pow_eq_one_of_mem_stickelbergerIdeal}
+  \leanok
   Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$. The Stickelberger ideal $I$ of $k$
   annihilates the class group $\mathrm{Cl}(k)$: for every $\nu \in \ZZ[G]$ such that
   $m\nu = \beta\Theta$ for some $\beta \in \ZZ[G]$, and every ideal class $c$,
@@ -555,6 +563,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   By \ref{lem:class_coprime_rep}, choose an integral ideal $\mathfrak{b} \in c$ coprime to
   $2m$. Every prime factor of $\mathfrak{b}$ lies above an odd prime not dividing $m$, so
   \ref{thm:si_principal} applied to each prime factor shows that $\mathfrak{b}^{\nu}$ is
@@ -564,17 +573,22 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \begin{corollary}
   \label{cor:si_theta}
   \uses{thm:si_annihilates, def:si_stickelberger_ideal}
+  \lean{Stickelberger.pow_stickelbergerElement_eq_one'}
+  \leanok
   The Stickelberger element $\Theta$ annihilates $\mathrm{Cl}(k)$. This recovers
   \ref{cor:stickelberger_annihilates}.
 \end{corollary}
 
 \begin{proof}
+  \leanok
   Apply \ref{thm:si_annihilates} with $\nu = \Theta$ and $\beta = m$.
 \end{proof}
 
 \begin{corollary}
   \label{cor:si_theta_c}
   \uses{thm:si_annihilates, lem:si_theta_c}
+  \lean{Stickelberger.pow_stickelbergerElementSmooth_eq_one}
+  \leanok
   Let $c$ be an integer coprime to $m$. Then $\Theta_c$ annihilates $\mathrm{Cl}(k)$: for every
   ideal class $C$,
   \[
@@ -584,6 +598,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \end{corollary}
 
 \begin{proof}
+  \leanok
   Apply \ref{thm:si_annihilates} with $\nu = \Theta_c$ and $\beta = c - \sigma_c$, using
   \ref{lem:si_theta_c}.
 \end{proof}
