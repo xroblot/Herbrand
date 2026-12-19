@@ -21,6 +21,18 @@ Let `k = ℚ(ζ_m)` and `G = Gal(k/ℚ)`. Stickelberger's theorem says that the 
 that `m ν` is a multiple of `Θ` in `ℤ[G]` annihilates the class group of `k`.
 
 This is Chapter 1 of the blueprint.
+
+## Main results
+
+* `Stickelberger.stickelbergerIdeal`: the Stickelberger ideal, the elements `ν` of `ℤ[G]` such
+  that `m ν` is a multiple of `Θ`.
+* `Stickelberger.stickelbergerElementSmooth_mem_stickelbergerIdeal`: the smoothed Stickelberger
+  element `Θ_c` lies in the Stickelberger ideal.
+* `Stickelberger.isPrincipal_pow_of_mem_stickelbergerIdeal`: if `ν` lies in the Stickelberger
+  ideal and `𝔭` is a maximal ideal of `𝓞 k` above an odd prime not dividing `m`, then the ideal
+  `𝔭 ^ ν` is principal.
+* `Stickelberger.pow_eq_one_of_mem_stickelbergerIdeal`: the Stickelberger ideal annihilates the
+  class group of `k`.
 -/
 
 @[expose] public section
@@ -469,14 +481,15 @@ variable {p : ℕ} [hp : Fact p.Prime] [Fact (Odd p)]
 
 local notation3 "𝒑" => span {(p : ℤ)}
 
-theorem isPrincipal_pow_of_mem_stickelbergerIdeal_of_orderOf_eq {f d m : ℕ} [NeZero f] [NeZero m]
-    {k : Type*} [Field k] [NumberField k] [IsCyclotomicExtension {m} ℚ k] (L : Type*) [Field L]
-    [NumberField L] [IsCyclotomicExtension {p * (p ^ f - 1)} ℚ L] [Algebra k L]
-    (𝔭 : Ideal (𝓞 k)) [𝔭.IsMaximal] [𝔭.LiesOver (span {(p : ℤ)})]
+variable {m : ℕ} [NeZero m] {k : Type*} [Field k] [NumberField k] [IsCyclotomicExtension {m} ℚ k]
+  (𝔭 : Ideal (𝓞 k)) [𝔭.IsMaximal] [𝔭.LiesOver (span {(p : ℤ)})]
+
+theorem isPrincipal_pow_of_mem_stickelbergerIdeal_of_orderOf_eq {f d : ℕ} [NeZero f] (L : Type*)
+    [Field L] [NumberField L] [IsCyclotomicExtension {p * (p ^ f - 1)} ℚ L] [Algebra k L]
     (hmf : orderOf (p : ZMod m) = f) (hmd : p ^ f - 1 = m * d) {ν : ℤ[Gal(k/ℚ)]}
     (hν : ν ∈ stickelbergerIdeal k m) :
     (↑((𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ ν) : Submodule (𝓞 k) k).IsPrincipal := by
-  have : NeZero (p ^ f -  1) :=
+  have : NeZero (p ^ f - 1) :=
     ⟨Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (NeZero.ne f) hp.out.one_lt)⟩
   have : Fact ((p ^ f - 1).Coprime p) := ⟨by
     rw [← Nat.coprime_pow_right_iff (NeZero.pos f), Nat.coprime_self_sub_left NeZero.one_le]
@@ -506,22 +519,20 @@ theorem isPrincipal_pow_of_mem_stickelbergerIdeal_of_orderOf_eq {f d m : ℕ} [N
     (zeta_spec p ℚ F).toInteger_isPrimitiveRoot hmf hmd hβ.symm
   exact (isPrincipal_iff _).mpr ⟨y, hy'.symm⟩
 
-theorem isPrincipal_pow_of_mem_stickelbergerIdeal {m : ℕ} [NeZero m] {k : Type*} [Field k]
-    [NumberField k] [IsCyclotomicExtension {m} ℚ k] (𝔭 : Ideal (𝓞 k)) [𝔭.IsMaximal]
-    [𝔭.LiesOver (span {(p : ℤ)})] (hmp : p.Coprime m) {ν : ℤ[Gal(k/ℚ)]}
+theorem isPrincipal_pow_of_mem_stickelbergerIdeal (hmp : p.Coprime m) {ν : ℤ[Gal(k/ℚ)]}
     (hν : ν ∈ stickelbergerIdeal k m) :
     (↑((𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ ν) : Submodule (𝓞 k) k).IsPrincipal := by
   set f := orderOf (p : ZMod m) with f_def
   let d := (p ^ f - 1) / m
-  have h_mdiv : m ∣ p ^ f - 1 := by
+  have hmd : p ^ f - 1 = m * d := by
+    refine Nat.eq_mul_of_div_eq_right ?_ rfl
     refine (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ hp.out.pos)).mp ?_
     rw [← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, pow_orderOf_eq_one, Nat.cast_one]
-  have hmd : p ^ f - 1 = m * d := Nat.eq_mul_of_div_eq_right h_mdiv rfl
   have : NeZero f := ⟨by
     rw [f_def, ← ZMod.coe_unitOfCoprime p hmp, orderOf_units]
     exact orderOf_ne_zero_iff.mpr <| isOfFinOrder_of_finite _⟩
   have : NeZero (p ^ f - 1) :=
-      ⟨Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (NeZero.ne f) hp.out.one_lt)⟩
+    ⟨Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (NeZero.ne f) hp.out.one_lt)⟩
   obtain ⟨ξ, hξ⟩ :=
     HasEnoughRootsOfUnity.exists_isPrimitiveRoot (AlgebraicClosure k) (p * (p ^ f - 1))
   let L := ℚ⟮ξ⟯
@@ -535,7 +546,7 @@ theorem isPrincipal_pow_of_mem_stickelbergerIdeal {m : ℕ} [NeZero m] {k : Type
   let k₀ := ℚ⟮η⟯
   have : IsCyclotomicExtension {m} ℚ k₀ := hη.intermediateField_adjoin_isCyclotomicExtension ℚ
   let : Algebra k L := ((algebraMap k₀ L).comp (algEquiv {m} ℚ k k₀ : k →+* k₀)).toAlgebra
-  exact isPrincipal_pow_of_mem_stickelbergerIdeal_of_orderOf_eq L 𝔭 f_def.symm hmd hν
+  exact isPrincipal_pow_of_mem_stickelbergerIdeal_of_orderOf_eq 𝔭 L f_def.symm hmd hν
 
 end Principal
 
@@ -560,13 +571,12 @@ theorem pow_eq_one_of_mem_stickelbergerIdeal {ν : ℤ[Gal(k/ℚ)]} (hν : ν �
       exact_mod_cast h𝔭J
     have : Fact (Odd p) := ⟨by
       contrapose hp'
-      have := hp.out.eq_two_or_odd'.resolve_right hp'
-      exact this ▸ Nat.dvd_mul_right 2 m⟩
+      exact hp.out.eq_two_or_odd'.resolve_right hp' ▸ Nat.dvd_mul_right 2 m⟩
     have hpm : p.Coprime m := by grind [hp.out.coprime_iff_not_dvd]
     rw [MonoidAlgebra.mul_pow, hC, mul_one, ← ClassGroup.mk_mk0 k,
       ← MonoidAlgebra.map_pow _ (fun g I ↦ (ClassGroup.smul_mk' g I).symm) (Group.isUnit _),
       ClassGroup.mk_eq_one_iff, Units.val_monoidAlgebra_pow]
-    exact isPrincipal_pow_of_mem_stickelbergerIdeal 𝔭.val (p := p) hpm hν
+    exact isPrincipal_pow_of_mem_stickelbergerIdeal 𝔭.val hpm hν
 
 variable (k m) in
 theorem pow_stickelbergerElement_eq_one' (C : ClassGroup (𝓞 k)) :
