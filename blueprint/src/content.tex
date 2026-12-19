@@ -86,53 +86,78 @@ The statements of this section are proved in the Stickelberger PR. We do not rep
 \begin{lemma}
   \label{lem:orderOf_teichmuller}
   \lean{MulChar.orderOf_teichmuller}
-  \leanok
+  \mathlibok
   The order of $\om$ as a multiplicative character is $q - 1$. In particular
   $\om(x)^{q-1} = 1$ for all $x \neq 0$.
 \end{lemma}
+
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
 
 \begin{lemma}
   \label{lem:GaussSum_periodic}
   \uses{def:gauss_sum_s}
   \lean{Stickelberger.gaussSum_add_of_dvd}
-  \leanok
+  \mathlibok
   If $(q-1) \mid k$, then for all $a \in \ZZ$, $g_{a+k} = g_a$.
 \end{lemma}
+
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
 
 \begin{lemma}
   \label{lem:gaussSum_ne_zero}
   \uses{def:gauss_sum_s}
   \lean{Stickelberger.gaussSum_ne_zero}
-  \leanok
+  \mathlibok
   For all $a \in \ZZ$, we have $g_a \neq 0$.
 \end{lemma}
+
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
 
 \begin{lemma}
   \label{lem:galFEquiv}
   \lean{Stickelberger.galToZModUnits}
-  \leanok
+  \mathlibok
   Restriction to $K$ induces an isomorphism $\Gal(L/F) \cong \Gal(K/\QQ) \cong
   (\ZZ/(q-1)\ZZ)^\times$. For $\sigma \in \Gal(L/F)$, we denote by
   $\fn(\sigma) \in \{0, \ldots, q-2\}$ the representative of its image, so that
   $\sigma(\zeta_{q-1}) = \zeta_{q-1}^{\fn(\sigma)}$.
 \end{lemma}
 
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
+
 \begin{lemma}
   \label{lem:gal_gaussSum_eq_gaussSum}
   \uses{def:gauss_sum_s, lem:galFEquiv}
   \lean{Stickelberger.smul_gaussSum_eq_mul_galToZModUnits}
-  \leanok
+  \mathlibok
   For all $\sigma \in \Gal(L/F)$ and $a \in \ZZ$,
   \[
     \sigma(g_a) = g_{a \cdot \fn(\sigma)}.
   \]
 \end{lemma}
 
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
+
 \begin{lemma}
   \label{lem:gauss_sum_galois_action_K}
   \uses{def:gauss_sum_s}
   \lean{Stickelberger.smul_gaussSum_eq_mul_gaussSum}
-  \leanok
+  \mathlibok
   Let $\tau \in \Gal(L/K)$ and $e \in (\ZZ/p\ZZ)^\times$ with $\tau(\zeta_p) = \zeta_p^e$.
   Then for all $a \in \ZZ$,
   \[
@@ -140,58 +165,93 @@ The statements of this section are proved in the Stickelberger PR. We do not rep
   \]
 \end{lemma}
 
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
+
 \begin{lemma}
   \label{lem:inf_eq}
   \lean{IsCyclotomicExtension.Rat.gcd_inf}
-  \leanok
+  \mathlibok
   We have $K \cap E = \QQ(\zeta_{\gcd(q-1, mp)}) = k$.
 \end{lemma}
+
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
 
 \begin{lemma}
   \label{lem:gauss_sum_power_in_cyclotomic}
   \uses{def:gauss_sum_s}
   \lean{Stickelberger.exists_gaussSum_pow_eq_algebraMap}
-  \leanok
+  \mathlibok
   There exists $\Gamma \in \cO_k$ with $g_d^m = \Gamma$.
 \end{lemma}
+
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
 
 \begin{lemma}
   \label{lem:gauss_sum_factorization_cyclotomic}
   \uses{lem:gauss_sum_power_in_cyclotomic}
   \lean{Stickelberger.span_singleton_eq_prod_of_gaussSum_pow_eq}
-  \leanok
+  \mathlibok
   Let $\Gamma \in \cO_k$ with $g_d^m = \Gamma$. Then $(\Gamma) = \fp^{\Theta}$ as ideals of
   $\cO_k$.
 \end{lemma}
 
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
+
 \begin{theorem}
   \label{thm:stickelberger}
   \lean{Stickelberger.isPrincipal_prod_smul_pow_of_coprime}
-  \leanok
+  \mathlibok
   Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$, let $p$ be an odd prime with
   $p \nmid m$ and let $\fp$ be a maximal ideal of $\cO_k$ above $p$. Then the ideal
   $\fp^{\Theta}$ is principal.
 \end{theorem}
 
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
+
 \begin{lemma}
   \label{lem:class_coprime_rep}
   \lean{ClassGroup.exists_mk0_eq_and_isCoprime}
-  \leanok
+  \mathlibok
   Let $R$ be a Dedekind domain and $J$ a nonzero ideal of $R$. Every ideal class of $R$
   contains an integral ideal coprime to $J$.
 \end{lemma}
+
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
 
 \begin{corollary}
   \label{cor:stickelberger_annihilates}
   \uses{def:stickelberger_element, thm:stickelberger, lem:class_coprime_rep}
   \lean{stickelberger_theorem, pow_stickelbergerElement_eq_one}
-  \leanok
+  \mathlibok
   Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$. The Stickelberger element $\Theta$
   annihilates the ideal class group $\mathrm{Cl}(k)$: for every ideal class $c$,
   \[
     c^{\Theta} = \prod_{a \in (\ZZ/m\ZZ)^\times} \sigma_a^{-1}(c)^{\langle a \rangle} = 1.
   \]
 \end{corollary}
+
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
 
 \section{The group ring}
 
@@ -618,29 +678,44 @@ $x - y \in p^r \ZZ_{(p)}$.
 \begin{theorem}[Faulhaber]
   \label{thm:bc_faulhaber}
   \lean{sum_range_pow}
-  \leanok
+  \mathlibok
   For all integers $N, n \geq 0$,
   \[
     \sum_{b=0}^{N-1} b^n = \sum_{i=0}^{n} B_i \binom{n+1}{i} \frac{N^{n+1-i}}{n+1}.
   \]
 \end{theorem}
 
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
+
 \begin{lemma}
   \label{lem:bc_bernoulli_odd}
   \lean{bernoulli_eq_zero_of_odd}
-  \leanok
+  \mathlibok
   If $n$ is odd and $n > 1$, then $B_n = 0$.
 \end{lemma}
+
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
 
 \begin{theorem}[von Staudt-Clausen]
   \label{thm:bc_vonStaudt}
   \lean{Bernoulli.vonStaudt_clausen}
-  \leanok
+  \mathlibok
   For all $k \geq 0$,
   \[
     B_{2k} + \sum_{\substack{q \text{ prime} \\ (q-1) \mid 2k}} \frac{1}{q} \in \ZZ.
   \]
 \end{theorem}
+
+\begin{proof}
+  \leanok
+  In Mathlib.
+\end{proof}
 
 \section{Power sums modulo \texorpdfstring{$p^2$}{p²}}
 
