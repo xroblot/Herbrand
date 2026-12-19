@@ -51,6 +51,10 @@ Stickelberger.pow_stickelbergerElementSmooth_eq_one
 sum_range_pow
 bernoulli_eq_zero_of_odd
 Bernoulli.vonStaudt_clausen
-Bernoulli.not_dvd_den_bernoulli_add_indicator'
+Bernoulli.not_dvd_den_bernoulli
 Bernoulli.factorization_succ_le_sub_one'
 Bernoulli.pow_div_mem_pIntegrals'
+Voronoi.sum_range_pow_sub_mul_bernoulli_div_mem
+Voronoi.voronoiSum
+Voronoi.sq_dvd_pow_sub_one_mul_sum_range_pow_sub
+Voronoi.pow_sub_one_mul_bernoulli_sub_div_mem

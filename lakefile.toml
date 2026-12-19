@@ -7,6 +7,8 @@ name = "Herbrand"
 leanOptions = [
   { name = "weak.linter.mathlibStandardSet", value = true },
   { name = "autoImplicit", value = false },
+  { name = "doc.verso", value = true },
+  { name = "doc.verso.suggestions", value = false },
 ]
 
 [[require]]

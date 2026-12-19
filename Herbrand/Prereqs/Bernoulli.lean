@@ -17,7 +17,7 @@ and the lemmas needed by the blueprint are restated publicly, with primed names.
 
 ## Main results
 
-* `Bernoulli.not_dvd_den_bernoulli_add_indicator'`
+* `Bernoulli.not_dvd_den_bernoulli`
 * `Bernoulli.pow_div_mem_pIntegrals'`
 * `Bernoulli.factorization_succ_le_sub_one'`
 -/
@@ -239,11 +239,15 @@ private lemma not_dvd_den_bernoulli_add_indicator {k p : ℕ} (hk : k > 0) [Fact
       mem_pIntegrals_iff_not_dvd_den.mpr (ih m hm_lt hm_pos)
     exact mem_pIntegrals_iff_not_dvd_den.mp (sub_mem hT_int hR)
 
-/-- For a prime `p` and `k > 0`, the denominator of `B_{2k} + e/p` is not divisible by `p`, where
-`e` is `1` if `(p - 1) ∣ 2k` and `0` otherwise. -/
-theorem not_dvd_den_bernoulli_add_indicator' {k p : ℕ} (hk : k > 0) [Fact p.Prime] :
-    ¬ p ∣ (bernoulli (2 * k) + (if (p - 1) ∣ 2 * k then 1 else 0) / p).den :=
-  not_dvd_den_bernoulli_add_indicator hk
+theorem not_dvd_den_bernoulli {p : ℕ} [hp : Fact p.Prime] {i : ℕ} (hi : Even i)
+    (hip : i < p - 1) :
+    ¬ p ∣ (bernoulli i).den := by
+  obtain rfl | _ := eq_or_ne i 0
+  · simpa using hp.out.ne_one
+  obtain ⟨k, rfl⟩ := hi
+  have : ¬p - 1 ∣ k + k := Nat.not_dvd_of_pos_of_lt (by lia) hip
+  have := not_dvd_den_bernoulli_add_indicator (p := p) (by grind : 0 < k)
+  rwa [two_mul, vonStaudtIndicator, ite_eq_right, zero_div, add_zero] at this
 
 /-- If the `p`-adic valuation of `M` is at most `N`, then `p ^ N / M` is `p`-integral. -/
 theorem pow_div_mem_pIntegrals' {p M N : ℕ} [Fact p.Prime] (hM : M ≠ 0)

@@ -722,15 +722,16 @@ $x - y \in p^r \ZZ_{(p)}$.
 \begin{lemma}
   \label{lem:bc_bernoulli_integral}
   \uses{thm:bc_vonStaudt}
-  \lean{Bernoulli.not_dvd_den_bernoulli_add_indicator'}
+  \lean{Bernoulli.not_dvd_den_bernoulli}
   \leanok
-  Let $n \geq 0$ be an even integer with $(p-1) \nmid n$. Then $B_n \in \ZZ_{(p)}$.
+  Let $n$ be an even integer with $0 \leq n < p - 1$. Then $B_n \in \ZZ_{(p)}$.
 \end{lemma}
 
 \begin{proof}
   \leanok
-  In \ref{thm:bc_vonStaudt} with $2k = n$, the prime $p$ does not occur in the sum since
-  $(p-1) \nmid n$, so every term $1/q$ of the sum is in $\ZZ_{(p)}$. Hence $B_n \in \ZZ_{(p)}$.
+  The case $n = 0$ is clear since $B_0 = 1$. Otherwise $0 < n < p - 1$, so $(p-1) \nmid n$. In
+  \ref{thm:bc_vonStaudt} with $2k = n$, the prime $p$ does not occur in the sum, so every term
+  $1/q$ of the sum is in $\ZZ_{(p)}$. Hence $B_n \in \ZZ_{(p)}$.
 
   In Mathlib, this is also the private lemma
   \texttt{Bernoulli.not\_dvd\_den\_bernoulli\_add\_indicator}, in the case where the indicator
@@ -755,6 +756,8 @@ $x - y \in p^r \ZZ_{(p)}$.
 \begin{proposition}
   \label{prop:bc_power_sum}
   \uses{thm:bc_faulhaber, lem:bc_bernoulli_odd, lem:bc_bernoulli_integral, lem:bc_pow_div}
+  \lean{Voronoi.sum_range_pow_sub_mul_bernoulli_div_mem}
+  \leanok
   Let $n$ be an even integer with $2 \leq n \leq p - 1$. Then
   \[
     \sum_{b=1}^{p-1} b^n \equiv p\,B_n \pmod{p^2\,\ZZ_{(p)}}.
@@ -762,6 +765,7 @@ $x - y \in p^r \ZZ_{(p)}$.
 \end{proposition}
 
 \begin{proof}
+  \leanok
   By \ref{thm:bc_faulhaber} with $N = p$, and since $n \geq 1$,
   \[
     \sum_{b=1}^{p-1} b^n = \sum_{i=0}^{n} t_i, \qquad
@@ -778,8 +782,7 @@ $x - y \in p^r \ZZ_{(p)}$.
       is in $p^2\ZZ_{(p)}$ since $n \geq 2$ and $p$ is odd.
     \item If $i$ is even, then $d$ is even, so $d \geq 2$. By \ref{lem:bc_pow_div},
       $p^{d+1}/(d+1) = p^2 \cdot p^{d-1}/(d+1) \in p^2\ZZ_{(p)}$. Moreover $B_i \in \ZZ_{(p)}$:
-      this is clear for $i = 0$, and for $2 \leq i \leq n - 2 \leq p - 3$ we have
-      $(p-1) \nmid i$, so \ref{lem:bc_bernoulli_integral} applies.
+      since $i \leq n - 2 \leq p - 3$, \ref{lem:bc_bernoulli_integral} applies.
   \end{itemize}
 \end{proof}
 
@@ -787,6 +790,8 @@ $x - y \in p^r \ZZ_{(p)}$.
 
 \begin{definition}
   \label{def:bc_voronoi_sum}
+  \lean{Voronoi.voronoiSum}
+  \leanok
   For integers $c$ and $n \geq 1$, we set
   \[
     S(c, n) = \sum_{b=1}^{p-1} b^{n-1} \left\lfloor \frac{cb}{p} \right\rfloor \in \ZZ.
@@ -796,6 +801,8 @@ $x - y \in p^r \ZZ_{(p)}$.
 \begin{lemma}
   \label{lem:bc_voronoi_int}
   \uses{def:bc_voronoi_sum}
+  \lean{Voronoi.sq_dvd_pow_sub_one_mul_sum_range_pow_sub}
+  \leanok
   Let $c$ be an integer with $p \nmid c$ and let $n \geq 1$. Then, in $\ZZ$,
   \[
     (c^n - 1) \sum_{b=1}^{p-1} b^n \equiv n\,p\,c^{n-1}\,S(c, n) \pmod{p^2}.
@@ -822,6 +829,8 @@ $x - y \in p^r \ZZ_{(p)}$.
 \begin{theorem}[Voronoi congruence]
   \label{thm:bc_voronoi}
   \uses{lem:bc_voronoi_int, prop:bc_power_sum}
+  \lean{Voronoi.pow_sub_one_mul_bernoulli_sub_div_mem}
+  \leanok
   Let $n$ be an even integer with $2 \leq n \leq p - 1$ and let $c$ be an integer with
   $p \nmid c$. Then
   \[
