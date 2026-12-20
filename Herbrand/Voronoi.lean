@@ -6,6 +6,7 @@ Authors: Xavier Roblot
 module
 
 public import Herbrand.Prereqs.Bernoulli
+public import Herbrand.Prereqs.ZMod
 
 /-!
 # Congruences for Bernoulli numbers
@@ -25,10 +26,6 @@ open Finset
 
 namespace Voronoi
 
-/-- The Voronoi sum `S(c, n) = ∑_{b=1}^{p-1} b ^ (n - 1) ⌊c b / p⌋`. -/
-def voronoiSum (p : ℕ) (c : ℤ) (n : ℕ) : ℤ :=
-  ∑ b ∈ range p, (b : ℤ) ^ (n - 1) * (c * b / p)
-
 variable {p : ℕ} [hp : Fact p.Prime]
 
 open Bernoulli
@@ -43,15 +40,16 @@ theorem sum_range_pow_sub_mul_bernoulli_div_mem {n : ℕ} (hn : Even n) (hn₂ :
   refine Valuation.map_sum_le (Rat.padicValuation p) fun i hi ↦ ?_
   obtain h | h := i.even_or_odd
   · grw [mul_div_assoc, mul_div_assoc, Valuation.map_mul, Valuation.map_mul,
-      Rat.padicValuation_le_one_iff.mpr, Rat.padicValuation_le_one_iff.mpr, one_mul, one_mul,
-      div_eq_mul_inv, div_mul_eq_mul_div, ← pow_sub₀ _ (by simpa using hp.out.ne_zero)]
-    · have : 2 ≤ n - i := by grind [mem_range.mp hi]
-      rw [← Valuation.mem_integer_iff, Nat.succ_sub_sub_succ, ← Nat.cast_add_one]
-      refine pow_div_mem_pIntegrals' (by lia) ?_
-      refine (Nat.factorization_le_of_le_pow (by grind)).trans (by lia : 1 ≤ n - i - 1)
-    · lia [mem_range.mp hi]
-    · simpa using hp.out.ne_one
-    · apply Bernoulli.not_dvd_den_bernoulli h (by lia [mem_range.mp hi])
+      Rat.padicValuation_le_one_iff.mpr (not_dvd_den_bernoulli h (by lia [mem_range.mp hi])),
+      Rat.padicValuation_le_one_iff.mpr (by simpa using hp.out.ne_one), one_mul, one_mul,
+      div_eq_mul_inv, div_mul_eq_mul_div, ← pow_sub₀ _ (by simpa using hp.out.ne_zero)
+      (by lia [mem_range.mp hi])]
+    replace hn₂ : 2 ≤ n - i := by grind [mem_range.mp hi]
+    have hn' : n + 1 < p ^ (n - i - 1 + 1) := by
+      refine lt_of_lt_of_le ?_ <| Nat.pow_le_pow_right hp.out.pos (by lia : 2 ≤ n - i - 1 + 1)
+      lia [lt_self_pow₀ hp.out.one_lt one_lt_two]
+    rw [← Valuation.mem_integer_iff, Nat.succ_sub_sub_succ, ← Nat.cast_add_one]
+    exact pow_div_mem_integer (by lia) hn'
   · obtain rfl | hi' := Nat.eq_or_lt_of_le h.pos
     · rw [bernoulli_one, Nat.choose_one_right, add_tsub_cancel_right, mul_assoc, mul_div_assoc,
         Nat.cast_add_one, mul_div_cancel_left₀ _ (by positivity), mul_div_assoc, div_eq_mul_inv,
@@ -62,19 +60,49 @@ theorem sum_range_pow_sub_mul_bernoulli_div_mem {n : ℕ} (hn : Even n) (hn₂ :
       exact Int.padicValuation_le_one p _
     · simp [bernoulli_eq_zero_of_odd h hi']
 
--- Math proof:
--- For `b < p`, write `c b = p q_b + r_b` with `q_b = c b / p` and `0 ≤ r_b < p`. Since `p ∤ c b`
--- for `b ≠ 0`, `b ↦ r_b` permutes `{1, …, p - 1}` (multiplication by `c` mod `p`), so
--- `∑_b r_b ^ n = ∑_b b ^ n`. By the binomial theorem,
--- `(c b) ^ n = (r_b + p q_b) ^ n ≡ r_b ^ n + n p q_b r_b ^ (n-1) [ZMOD p²]`, and
--- `p q_b r_b ^ (n-1) ≡ p q_b (c b) ^ (n-1) [ZMOD p²]` since `r_b ≡ c b [ZMOD p]`. Summing over `b`,
--- `c ^ n ∑_b b ^ n ≡ ∑_b b ^ n + n p c ^ (n-1) S(c, n) [ZMOD p²]`, that is, `p²` divides
--- `(c ^ n - 1) ∑_b b ^ n - n p c ^ (n-1) S(c, n)`.
-theorem sq_dvd_pow_sub_one_mul_sum_range_pow_sub {c : ℤ} (hc : ¬ (p : ℤ) ∣ c) {n : ℕ}
-    (hn : 1 ≤ n) :
-    (p : ℤ) ^ 2 ∣
-      (c ^ n - 1) * ∑ b ∈ range p, (b : ℤ) ^ n - n * p * c ^ (n - 1) * voronoiSum p c n := by
-  sorry
+theorem _root_.ZMod.intCast_pow_eq_emod_pow_add (x : ℤ) (n b : ℕ) :
+    (x : ZMod (b ^ 2)) ^ n = ↑(x % b) ^ n + n * b * ↑(x / b) * ↑(x % b) ^ (n - 1) := by
+  obtain _ | m := n
+  · simp
+  calc
+    _ = ((b : ZMod (b ^ 2)) * ↑(x / ↑b) + ↑(x % ↑b)) ^ (m + 1) := by
+      congr 1
+      exact_mod_cast congr_arg (Int.castRingHom _) <| (Int.mul_ediv_add_emod x b).symm
+    _ = ↑(x % ↑b) ^ (m + 1) + (↑m + 1) * ↑b * ↑(x / ↑b) * ↑(x % ↑b) ^ m := by
+      rw [add_pow, Finset.sum_range_succ', Finset.sum_range_succ', Finset.sum_eq_zero, zero_add]
+      · simp; ring
+      · intro i hi
+        rw [mul_pow, ← Nat.cast_pow,
+          (ZMod.natCast_eq_zero_iff _ _).mpr (Nat.pow_dvd_pow b (by lia)), zero_mul, zero_mul,
+          zero_mul]
+    _ = _ := by rw [Nat.add_sub_cancel_right, Nat.cast_add_one]
+
+theorem sq_dvd_pow_sub_one_mul_sum_range_pow_sub {c : ℤ} (hc : ¬ (p : ℤ) ∣ c) {n : ℕ} :
+    (p : ℤ) ^ 2 ∣ (c ^ n - 1) * ∑ b ∈ range p, (b : ℤ) ^ n -
+      n * p * c ^ (n - 1) * ∑ b ∈ range p, (b : ℤ) ^ (n - 1) * (c * b / p) := by
+  rw [← Nat.cast_pow, ← ZMod.intCast_eq_intCast_iff_dvd_sub, eq_comm]
+  push_cast
+  have h₁ : ∑ b ∈ range p, ((c * b % p : ℤ): ZMod (p ^ 2)) ^ n =
+      ∑ b ∈ range p, (b : ZMod (p ^ 2)) ^ n := by
+    rw [eq_comm, Finset.sum_range_eq_sum_zmod, ← Equiv.sum_comp
+      (Equiv.mulLeft₀ (c : ZMod p) (by rwa [ne_eq, ZMod.intCast_zmod_eq_zero_iff_dvd])),
+      Finset.sum_range_eq_sum_zmod]
+    simp [Equiv.mulLeft₀_apply, ← ZMod.val_intCast]
+  have h₂ {x : ℕ} : (p : ZMod (p ^ 2)) * ↑(c * ↑x % ↑p) ^ (n - 1) = p * (c * x) ^ (n - 1) := by
+    norm_cast
+    rw [ZMod.intCast_eq_intCast_iff, Nat.cast_pow, pow_two]
+    exact Int.ModEq.mul_left' <| Int.ModEq.pow _ <| Int.mod_modEq _ _
+  calc
+    _ = (∑ b ∈ range p, ↑(c ^ n) * ↑(b ^ n : ℤ) - ∑ b ∈ range p, ↑(b ^ n : ℤ) : ZMod (p ^ 2)) := by
+      rw [sub_mul, one_mul, Finset.mul_sum]
+      norm_cast
+    _ = ∑ b ∈ range p, ↑n * (↑p * ↑(c * ↑b % ↑p) ^ (n - 1)) * ↑(c * ↑b / ↑p) := by
+      simp_rw [Int.cast_pow, ← mul_pow, ← Int.cast_mul, Int.cast_natCast,
+        fun x ↦ ZMod.intCast_pow_eq_emod_pow_add (c * x), Finset.sum_add_distrib, h₁,
+        add_sub_cancel_left]
+      refine Finset.sum_congr rfl fun _ _ ↦ by ring
+    _ = _ := by
+      simp_rw [h₂, mul_assoc, ← Finset.mul_sum, mul_pow, mul_assoc, ← Finset.mul_sum]
 
 -- Math proof:
 -- By `sum_range_pow_sub_mul_bernoulli_div_mem`, `(∑_b b ^ n - p B_n) / p² ∈ ℤ_(p)`, and by
@@ -83,8 +111,23 @@ theorem sq_dvd_pow_sub_one_mul_sum_range_pow_sub {c : ℤ} (hc : ¬ (p : ℤ) �
 -- the second and `c ^ n - 1` times the first is the claim.
 theorem pow_sub_one_mul_bernoulli_sub_div_mem {c : ℤ} (hc : ¬ (p : ℤ) ∣ c) {n : ℕ} (hn : Even n)
     (hn₂ : 2 ≤ n) (hnp : n ≤ p - 1) :
-    ((c ^ n - 1) * bernoulli n - n * c ^ (n - 1) * voronoiSum p c n) / p ∈
-      (Rat.padicValuation p).integer := by
+    ((c ^ n - 1) * bernoulli n -
+      n * c ^ (n - 1) * ∑ b ∈ range p, (b : ℤ) ^ (n - 1) * (c * b / p)) / p ∈
+        (Rat.padicValuation p).integer := by
+  
+
+  sorry
+
+-- Math proof:
+-- Write `S = ∑_b b ^ (n-1) ⌊c b / p⌋ = p k`. By `pow_sub_one_mul_bernoulli_sub_div_mem`,
+-- `(c ^ n - 1) B_n / p = ((c ^ n - 1) B_n - n c ^ (n-1) S) / p + n c ^ (n-1) k ∈ ℤ_(p)`.
+-- Since `c` has order `p - 1` mod `p` and `0 < n < p - 1`, `p ∤ c ^ n - 1`, so `c ^ n - 1` is a
+-- unit of `ℤ_(p)` and `B_n / p ∈ ℤ_(p)`. As `p ∤ (B_n).den` (`Bernoulli.not_dvd_den_bernoulli`),
+-- `p ∣ (B_n).num`.
+theorem dvd_num_bernoulli_of_dvd_sum {c : ℤ} (hc : orderOf (c : ZMod p) = p - 1) {n : ℕ}
+    (hn : Even n) (hn₂ : 2 ≤ n) (hnp : n ≤ p - 3)
+    (hS : (p : ℤ) ∣ ∑ b ∈ range p, (b : ℤ) ^ (n - 1) * (c * b / p)) :
+    (p : ℤ) ∣ (bernoulli n).num := by
   sorry
 
 end Voronoi

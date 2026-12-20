@@ -788,28 +788,18 @@ $x - y \in p^r \ZZ_{(p)}$.
 
 \section{The Voronoi congruence}
 
-\begin{definition}
-  \label{def:bc_voronoi_sum}
-  \lean{Voronoi.voronoiSum}
-  \leanok
-  For integers $c$ and $n \geq 1$, we set
-  \[
-    S(c, n) = \sum_{b=1}^{p-1} b^{n-1} \left\lfloor \frac{cb}{p} \right\rfloor \in \ZZ.
-  \]
-\end{definition}
-
 \begin{lemma}
   \label{lem:bc_voronoi_int}
-  \uses{def:bc_voronoi_sum}
   \lean{Voronoi.sq_dvd_pow_sub_one_mul_sum_range_pow_sub}
   \leanok
-  Let $c$ be an integer with $p \nmid c$ and let $n \geq 1$. Then, in $\ZZ$,
+  Let $c$ be an integer with $p \nmid c$ and let $n$ be a natural number. Then, in $\ZZ$,
   \[
-    (c^n - 1) \sum_{b=1}^{p-1} b^n \equiv n\,p\,c^{n-1}\,S(c, n) \pmod{p^2}.
+    (c^n - 1) \sum_{b=1}^{p-1} b^n \equiv n\,p\,c^{n-1}\sum_{b=1}^{p-1} b^{n-1} \left\lfloor \frac{cb}{p} \right\rfloor \pmod{p^2}.
   \]
 \end{lemma}
 
 \begin{proof}
+  \leanok
   For $1 \leq b \leq p - 1$, write $cb = p\,q_b + r_b$ with $q_b = \lfloor cb/p \rfloor$ and
   $0 \leq r_b < p$. Since $p \nmid cb$, we have $1 \leq r_b \leq p - 1$, and $b \mapsto r_b$ is
   a permutation of $\{1, \ldots, p-1\}$, because it is multiplication by $c$ modulo $p$. By the
@@ -834,22 +824,28 @@ $x - y \in p^r \ZZ_{(p)}$.
   Let $n$ be an even integer with $2 \leq n \leq p - 1$ and let $c$ be an integer with
   $p \nmid c$. Then
   \[
-    (c^n - 1)\,B_n \equiv n\,c^{n-1}\,S(c, n) \pmod{p\,\ZZ_{(p)}}.
+    (c^n - 1)\,B_n \equiv n\,c^{n-1}\sum_{b=1}^{p-1} b^{n-1} \left\lfloor \frac{cb}{p} \right\rfloor \pmod{p\,\ZZ_{(p)}}.
   \]
 \end{theorem}
 
 \begin{proof}
   By \ref{prop:bc_power_sum}, $(c^n - 1)\sum_b b^n \equiv (c^n - 1)\,p\,B_n$ modulo
   $p^2\ZZ_{(p)}$. With \ref{lem:bc_voronoi_int}, we get
-  $(c^n - 1)\,p\,B_n \equiv n\,p\,c^{n-1}\,S(c, n)$ modulo $p^2\ZZ_{(p)}$. Divide by $p$.
+  $(c^n - 1)\,p\,B_n \equiv n\,p\,c^{n-1}\sum_b b^{n-1}\lfloor cb/p \rfloor$ modulo
+  $p^2\ZZ_{(p)}$. Divide by $p$.
 \end{proof}
 
 \begin{corollary}
   \label{cor:bc_dvd_num}
   \uses{thm:bc_voronoi}
+  \lean{Voronoi.dvd_num_bernoulli_of_dvd_sum}
+  \leanok
   Let $n$ be an even integer with $2 \leq n \leq p - 3$, and let $c$ be an integer whose class
-  generates $(\ZZ/p\ZZ)^\times$. If $p$ divides $S(c, n)$, then $p$ divides the numerator of
-  $B_n$.
+  generates $(\ZZ/p\ZZ)^\times$. If $p$ divides
+  \[
+    \sum_{b=1}^{p-1} b^{n-1} \left\lfloor \frac{cb}{p} \right\rfloor,
+  \]
+  then $p$ divides the numerator of $B_n$.
 \end{corollary}
 
 \begin{proof}
@@ -873,23 +869,15 @@ is the same map $\sigma_a \mapsto a$, but only as a homomorphism; the lemma
 We apply Chapter~\ref{chap:stickelberger_ideal} with $m = p$ and $k = K$. The prime called $p$
 in that chapter is an auxiliary prime, which plays no role here.
 
-\section{Eigenclasses}
-
-\begin{definition}
-  \label{def:hb_eigenclass}
-  Let $i \geq 0$ be an integer. An \emph{eigenclass of exponent $i$} is an ideal class
-  $C \in \mathrm{Cl}(K)$ such that $C^p = 1$ and
-  \[
-    \sigma_a(C) = C^{\langle a \rangle^i} \qquad \text{for all } a \in (\ZZ/p\ZZ)^\times.
-  \]
-  Since $C^p = 1$, the class $C^{e}$ depends only on $e$ modulo $p$.
-\end{definition}
+\section{The Galois action on a class}
 
 \begin{lemma}
   \label{lem:hb_inv_action}
-  \uses{def:hb_eigenclass}
-  Let $C$ be an eigenclass of exponent $i$ with $1 \leq i \leq p - 1$. Then for all
-  $t \in (\ZZ/p\ZZ)^\times$,
+  \lean{Herbrand.inv_smul_eq_pow}
+  \leanok
+  Let $i$ be an integer with $0 \leq i \leq p - 1$, and let $C \in \mathrm{Cl}(K)$ be an
+  ideal class such that $C^p = 1$ and $\sigma_a(C) = C^{\langle a \rangle^i}$ for all
+  $a \in (\ZZ/p\ZZ)^\times$. Then for all $t \in (\ZZ/p\ZZ)^\times$,
   \[
     \sigma_t^{-1}(C) = C^{\langle t \rangle^{p-1-i}}.
   \]
@@ -903,11 +891,14 @@ in that chapter is an auxiliary prime, which plays no role here.
 
 \begin{lemma}
   \label{lem:hb_theta_c_action}
-  \uses{lem:hb_inv_action, lem:si_theta_c, def:si_groupRing_action, def:bc_voronoi_sum}
-  Let $C$ be an eigenclass of exponent $i$ with $1 \leq i \leq p - 1$, and let $c$ be an integer
-  with $p \nmid c$. Then
+  \uses{lem:hb_inv_action, lem:si_theta_c, def:si_groupRing_action}
+  \lean{Herbrand.pow_stickelbergerElementSmooth_eq_zpow}
+  \leanok
+  Let $i$ be an integer with $0 \leq i \leq p - 1$, and let $C \in \mathrm{Cl}(K)$ be an
+  ideal class such that $C^p = 1$ and $\sigma_a(C) = C^{\langle a \rangle^i}$ for all
+  $a \in (\ZZ/p\ZZ)^\times$. Then, for every integer $c$,
   \[
-    C^{\Theta_c} = C^{S(c,\, p - i)}.
+    C^{\Theta_c} = C^{\,\sum_{b=1}^{p-1} b^{p-1-i} \left\lfloor \frac{cb}{p} \right\rfloor}.
   \]
 \end{lemma}
 
@@ -917,28 +908,37 @@ in that chapter is an auxiliary prime, which plays no role here.
   \[
     C^{\Theta_c} = \prod_{t \in (\ZZ/p\ZZ)^\times}
       \sigma_t^{-1}(C)^{\lfloor c\langle t\rangle/p \rfloor}
-    = \prod_{t=1}^{p-1} C^{\,t^{p-1-i} \lfloor ct/p \rfloor} = C^{S(c,\,p-i)}.
+    = \prod_{b=1}^{p-1} C^{\,b^{p-1-i} \lfloor cb/p \rfloor}.
   \]
 \end{proof}
 
 \begin{proposition}
   \label{prop:hb_dvd_sum}
   \uses{lem:hb_theta_c_action, cor:si_theta_c}
-  Let $C \neq 1$ be an eigenclass of exponent $i$ with $1 \leq i \leq p - 1$. Then $p$ divides
-  $S(c, p - i)$ for every integer $c$ with $p \nmid c$.
+  \lean{Herbrand.dvd_sum_of_ne_one}
+  \leanok
+  Let $i$ be an integer with $0 \leq i \leq p - 1$, and let $C \in \mathrm{Cl}(K)$ be an
+  ideal class such that $C^p = 1$ and $\sigma_a(C) = C^{\langle a \rangle^i}$ for all
+  $a \in (\ZZ/p\ZZ)^\times$. Assume $C \neq 1$. Then, for every integer $c$ with $p \nmid c$,
+  the prime $p$ divides
+  \[
+    \sum_{b=1}^{p-1} b^{p-1-i} \left\lfloor \frac{cb}{p} \right\rfloor.
+  \]
 \end{proposition}
 
 \begin{proof}
-  By \ref{cor:si_theta_c}, applied with $m = p$, we have $C^{\Theta_c} = 1$. So
-  $C^{S(c,\,p-i)} = 1$ by \ref{lem:hb_theta_c_action}. Since $C \neq 1$ and $C^p = 1$, the class
-  $C$ has order $p$, hence $p \mid S(c, p - i)$.
+  By \ref{cor:si_theta_c}, applied with $m = p$, we have $C^{\Theta_c} = 1$. So $C^S = 1$, with
+  $S = \sum_b b^{p-1-i} \lfloor cb/p \rfloor$, by \ref{lem:hb_theta_c_action}. Since $C \neq 1$
+  and $C^p = 1$, the class $C$ has order $p$, hence $p \mid S$.
 \end{proof}
 
 \section{The theorem}
 
 \begin{theorem}[Herbrand]
   \label{thm:herbrand}
-  \uses{prop:hb_dvd_sum, cor:bc_dvd_num, def:hb_eigenclass}
+  \uses{prop:hb_dvd_sum, cor:bc_dvd_num}
+  \lean{Herbrand.dvd_num_bernoulli}
+  \leanok
   Let $i$ be an odd integer with $3 \leq i \leq p - 2$. Assume that there is an ideal class
   $C \in \mathrm{Cl}(K)$ with $C \neq 1$, $C^p = 1$ and
   $\sigma_a(C) = C^{\langle a \rangle^i}$ for all $a \in (\ZZ/p\ZZ)^\times$. Then $p$ divides
@@ -948,7 +948,8 @@ in that chapter is an auxiliary prime, which plays no role here.
 \begin{proof}
   Let $n = p - i$. It is even, and $2 \leq n \leq p - 3$. Let $c$ be an integer whose class
   generates the cyclic group $(\ZZ/p\ZZ)^\times$. By \ref{prop:hb_dvd_sum}, $p$ divides
-  $S(c, n)$. By \ref{cor:bc_dvd_num}, $p$ divides the numerator of $B_n$.
+  $\sum_b b^{n-1} \lfloor cb/p \rfloor$, since $p - 1 - i = n - 1$. By \ref{cor:bc_dvd_num}, $p$
+  divides the numerator of $B_n$.
 \end{proof}
 
 \begin{remark}
@@ -956,16 +957,16 @@ in that chapter is an auxiliary prime, which plays no role here.
   $(\ZZ/p\ZZ)^\times$ with values in $\ZZ_p$, seen on $G$ through $\sigma_a \mapsto a$. It is
   not the character of the same name in Section~\ref{sec:setting}, which lives on a residue
   field, nor Mathlib's $p$-adic \texttt{cyclotomicCharacter}, which needs all $p^k$-th roots of
-  unity and is trivial on $K$. The eigenclasses of exponent $i$ are the elements
-  of order dividing $p$ of the component $A(\om^i) = \varepsilon_i A$, where
+  unity and is trivial on $K$. The classes $C$ with $C^p = 1$ and
+  $\sigma_a(C) = C^{\langle a \rangle^i}$ for all $a$ are the elements of order dividing $p$ of
+  the component $A(\om^i) = \varepsilon_i A$, where
   $\varepsilon_i = (p-1)^{-1}\sum_a \om^i(a)\sigma_a^{-1} \in \ZZ_p[G]$. Since $A(\om^i)$ is a
-  finite abelian $p$-group, it is nontrivial if and only if there is a nontrivial eigenclass of
-  exponent $i$. So \ref{thm:herbrand} is the usual statement: if $A(\om^i) \neq 0$, then
+  finite abelian $p$-group, it is nontrivial if and only if there is such a class $C \neq 1$. So \ref{thm:herbrand} is the usual statement: if $A(\om^i) \neq 0$, then
   $p \mid B_{p-i}$. This equivalence is not part of the blueprint.
 \end{remark}
 
 \begin{remark}
   For $i = 1$, the corollary \ref{cor:bc_dvd_num} does not apply, since $n = p - 1$. In that
-  case, the Stickelberger element $\Theta$ alone shows that every eigenclass of exponent $1$ is
-  trivial: this is the lemma \texttt{kw\_class\_trivial} of the SKW project.
+  case, the Stickelberger element $\Theta$ alone shows that every class $C$ with $C^p = 1$ and
+  $\sigma_a(C) = C^{\langle a \rangle}$ for all $a$ is trivial: this is the lemma \texttt{kw\_class\_trivial} of the SKW project.
 \end{remark}

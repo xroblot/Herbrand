@@ -55,6 +55,10 @@ Bernoulli.not_dvd_den_bernoulli
 Bernoulli.factorization_succ_le_sub_one'
 Bernoulli.pow_div_mem_pIntegrals'
 Voronoi.sum_range_pow_sub_mul_bernoulli_div_mem
-Voronoi.voronoiSum
 Voronoi.sq_dvd_pow_sub_one_mul_sum_range_pow_sub
 Voronoi.pow_sub_one_mul_bernoulli_sub_div_mem
+Voronoi.dvd_num_bernoulli_of_dvd_sum
+Herbrand.inv_smul_eq_pow
+Herbrand.pow_stickelbergerElementSmooth_eq_zpow
+Herbrand.dvd_sum_of_ne_one
+Herbrand.dvd_num_bernoulli

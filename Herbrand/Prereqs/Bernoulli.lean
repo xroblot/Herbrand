@@ -19,12 +19,28 @@ and the lemmas needed by the blueprint are restated publicly, with primed names.
 
 * `Bernoulli.not_dvd_den_bernoulli`
 * `Bernoulli.pow_div_mem_pIntegrals'`
+* `Bernoulli.pow_div_mem_integer`
+* `Nat.factorization_lt_of_lt_pow`
 * `Bernoulli.factorization_succ_le_sub_one'`
 -/
 
 public section
 
 open Nat Finset
+
+theorem Nat.factorization_lt_of_lt_pow {n p b : ℕ} (hb₀ : 0 < b) (hb : n < p ^ b) :
+    n.factorization p < b := by
+  obtain rfl | hn := eq_or_ne n 0
+  · simpa
+  have hp : 1 < p := by
+    contrapose! hn
+    rw [le_one_iff_eq_zero_or_eq_one] at hn
+    obtain rfl | rfl := hn <;> grind [zero_pow]
+  by_cases hpp : p.Prime
+  · exact
+      (Nat.pow_lt_pow_iff_right hp).mp <| lt_of_le_of_lt
+        (le_of_dvd hn.pos (Nat.ordProj_dvd n p)) hb
+  · simpa [factorization_eq_zero_of_not_prime _ hpp]
 
 namespace Bernoulli
 /- Indicator function that is `1` if `(p - 1) ∣ k` and `0` otherwise. -/
@@ -253,6 +269,13 @@ theorem not_dvd_den_bernoulli {p : ℕ} [hp : Fact p.Prime] {i : ℕ} (hi : Even
 theorem pow_div_mem_pIntegrals' {p M N : ℕ} [Fact p.Prime] (hM : M ≠ 0)
     (hv : M.factorization p ≤ N) : ((p : ℚ) ^ N / M) ∈ (Rat.padicValuation p).integer :=
   pow_div_mem_pIntegrals hM hv
+
+-- TODO: `pow_div_mem_pIntegrals'` and `pow_div_mem_integer` are not about Bernoulli numbers and
+-- may have to move. `pow_div_mem_integer` might replace `pow_div_mem_pIntegrals'`.
+theorem pow_div_mem_integer {p k m : ℕ} [Fact p.Prime] (hm : m ≠ 0) (hmk : m < p ^ (k + 1)) :
+    (p : ℚ) ^ k / m ∈ (Rat.padicValuation p).integer := by
+  refine pow_div_mem_pIntegrals' hm ?_
+  exact Nat.lt_succ_iff.mp <| Nat.factorization_lt_of_lt_pow k.zero_lt_succ hmk
 
 /-- For `d ≥ 2`, the `p`-adic valuation of `d + 1` is at most `d - 1`. -/
 theorem factorization_succ_le_sub_one' {p d : ℕ} [Fact p.Prime] (hd : d ≥ 2) :
