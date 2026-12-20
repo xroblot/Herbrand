@@ -884,6 +884,7 @@ in that chapter is an auxiliary prime, which plays no role here.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   We have $\sigma_t^{-1} = \sigma_{t^{-1}}$, so
   $\sigma_t^{-1}(C) = C^{\langle t^{-1} \rangle^i}$. By Fermat's little theorem,
   $\langle t^{-1} \rangle^i \equiv \langle t \rangle^{p-1-i} \pmod p$, and $C^p = 1$.
@@ -903,6 +904,7 @@ in that chapter is an auxiliary prime, which plays no role here.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   By definition of $\Theta_c$ (\ref{lem:si_theta_c}) and of the action of $\ZZ[G]$, and by
   \ref{lem:hb_inv_action},
   \[
@@ -915,7 +917,7 @@ in that chapter is an auxiliary prime, which plays no role here.
 \begin{proposition}
   \label{prop:hb_dvd_sum}
   \uses{lem:hb_theta_c_action, cor:si_theta_c}
-  \lean{Herbrand.dvd_sum_of_ne_one}
+  \lean{Herbrand.dvd_sum_of_orderOf_eq}
   \leanok
   Let $i$ be an integer with $0 \leq i \leq p - 1$, and let $C \in \mathrm{Cl}(K)$ be an
   ideal class such that $C^p = 1$ and $\sigma_a(C) = C^{\langle a \rangle^i}$ for all
@@ -927,6 +929,7 @@ in that chapter is an auxiliary prime, which plays no role here.
 \end{proposition}
 
 \begin{proof}
+  \leanok
   By \ref{cor:si_theta_c}, applied with $m = p$, we have $C^{\Theta_c} = 1$. So $C^S = 1$, with
   $S = \sum_b b^{p-1-i} \lfloor cb/p \rfloor$, by \ref{lem:hb_theta_c_action}. Since $C \neq 1$
   and $C^p = 1$, the class $C$ has order $p$, hence $p \mid S$.
@@ -946,6 +949,7 @@ in that chapter is an auxiliary prime, which plays no role here.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   Let $n = p - i$. It is even, and $2 \leq n \leq p - 3$. Let $c$ be an integer whose class
   generates the cyclic group $(\ZZ/p\ZZ)^\times$. By \ref{prop:hb_dvd_sum}, $p$ divides
   $\sum_b b^{n-1} \lfloor cb/p \rfloor$, since $p - 1 - i = n - 1$. By \ref{cor:bc_dvd_num}, $p$

@@ -60,5 +60,5 @@ Voronoi.pow_sub_one_mul_bernoulli_sub_div_mem
 Voronoi.dvd_num_bernoulli_of_dvd_sum
 Herbrand.inv_smul_eq_pow
 Herbrand.pow_stickelbergerElementSmooth_eq_zpow
-Herbrand.dvd_sum_of_ne_one
+Herbrand.dvd_sum_of_orderOf_eq
 Herbrand.dvd_num_bernoulli

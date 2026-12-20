@@ -5,6 +5,7 @@ Authors: Xavier Roblot
 -/
 module
 
+public import Herbrand.Prereqs.BigOperators
 public import Herbrand.StickelbergerIdeal
 public import Herbrand.Voronoi
 
@@ -21,56 +22,57 @@ This is Chapter 3 of the blueprint.
 
 @[expose] public section
 
-open Finset NumberField IsCyclotomicExtension Rat
+open Finset NumberField IsCyclotomicExtension Rat Stickelberger
 
 namespace Herbrand
 
 variable {p : ℕ} [hp : Fact p.Prime] {K : Type*} [Field K] [NumberField K]
   [IsCyclotomicExtension {p} ℚ K]
 
--- Math proof:
--- `σ_t⁻¹ = σ_(t⁻¹)`, so `σ_t⁻¹ C = C ^ ⟨t⁻¹⟩ ^ i`. By Fermat's little theorem,
--- `⟨t⁻¹⟩ ^ i ≡ ⟨t⟩ ^ (p - 1 - i) [MOD p]`, and `C ^ p = 1`.
-theorem inv_smul_eq_pow {C : ClassGroup (𝓞 K)} (hCp : C ^ p = 1) {i : ℕ}
+theorem inv_smul_eq_pow {C : ClassGroup (𝓞 K)} (hCp : orderOf C ∣ p) {i : ℕ}
     (hC : ∀ a : (ZMod p)ˣ, (galEquivZMod p K).symm a • C = C ^ (a : ZMod p).val ^ i)
     (hi : i ≤ p - 1) (t : (ZMod p)ˣ) :
-    ((galEquivZMod p K).symm t)⁻¹ • C = C ^ (t : ZMod p).val ^ (p - 1 - i) := by
-  sorry
+    ((galEquivZMod p K).symm t⁻¹) • C = C ^ (t : ZMod p).val ^ (p - i - 1) := by
+  rw [hC, pow_eq_pow_iff_modEq]
+  obtain h | h := (Nat.dvd_prime hp.out).mp hCp
+  · exact h ▸ Nat.modEq_one
+  · rw [h, ← ZMod.natCast_eq_natCast_iff, Nat.cast_pow, Nat.cast_pow, Nat.sub_right_comm,
+      ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, pow_sub₀ _ t.ne_zero hi,
+      ZMod.pow_card_sub_one_eq_one t.ne_zero, one_mul, Units.val_inv_eq_inv_val, inv_pow]
 
--- Math proof:
--- By definition, `Θ_c = ∑_t ⌊c ⟨t⟩ / p⌋ σ_t⁻¹`, so by `inv_smul_eq_pow`,
--- `C ^ Θ_c = ∏_t (σ_t⁻¹ C) ^ ⌊c ⟨t⟩ / p⌋ = ∏_t C ^ (⟨t⟩ ^ (p - 1 - i) ⌊c ⟨t⟩ / p⌋)`.
--- Reindex the product over `t ∈ (ZMod p)ˣ` by `b = ⟨t⟩ ∈ {1, …, p - 1}`; the term `b = 0` of the
--- sum over `range p` is zero since `⌊c 0 / p⌋ = 0`.
-theorem pow_stickelbergerElementSmooth_eq_zpow {C : ClassGroup (𝓞 K)} (hCp : C ^ p = 1) {i : ℕ}
+theorem pow_stickelbergerElementSmooth_eq_zpow {C : ClassGroup (𝓞 K)} (hCp : orderOf C ∣ p) {i : ℕ}
     (hC : ∀ a : (ZMod p)ˣ, (galEquivZMod p K).symm a • C = C ^ (a : ZMod p).val ^ i)
     (hi : i ≤ p - 1) (c : ℤ) :
-    C ^ Stickelberger.stickelbergerElementSmooth K p c =
+    C ^ stickelbergerElementSmooth K p c =
       C ^ ∑ b ∈ range p, (b : ℤ) ^ (p - i - 1) * (c * b / p) := by
-  sorry
+  rw [stickelbergerElementSmooth_def, MonoidAlgebra.pow_sum (Group.isUnit C),
+    ← Finset.prod_zpow_eq_zpow_sum, Finset.prod_range_eq_prod_zmod,
+    Fintype.prod_eq_prod_compl_mul (0 : ZMod p), ZMod.natCast_val, ZMod.cast_zero,
+    mul_zero, Int.zero_ediv, mul_zero, zpow_ofNat, pow_zero, mul_one, Fintype.prod_compl_zero]
+  refine Finset.prod_congr rfl fun b _ ↦ ?_
+  rw [MonoidAlgebra.pow_single, inv_smul_eq_pow hCp hC hi, ← zpow_natCast, ← zpow_mul,
+    Int.natCast_pow]
 
--- Math proof:
--- Since `p ∤ c`, `C ^ Θ_c = 1` (`Stickelberger.pow_stickelbergerElementSmooth_eq_one`), so
--- `C ^ S = 1` with `S = ∑_b b ^ (p - i - 1) ⌊c b / p⌋` by `pow_stickelbergerElementSmooth_eq_zpow`.
--- As `C ≠ 1` and `C ^ p = 1`, the order of `C` is `p`, hence `p ∣ S`.
-theorem dvd_sum_of_ne_one {C : ClassGroup (𝓞 K)} (hC₁ : C ≠ 1) (hCp : C ^ p = 1) {i : ℕ}
+theorem dvd_sum_of_orderOf_eq {C : ClassGroup (𝓞 K)} (hC₀ : orderOf C = p) {i : ℕ}
     (hC : ∀ a : (ZMod p)ˣ, (galEquivZMod p K).symm a • C = C ^ (a : ZMod p).val ^ i)
     (hi : i ≤ p - 1) {c : ℤ} (hc : ¬ (p : ℤ) ∣ c) :
     (p : ℤ) ∣ ∑ b ∈ range p, (b : ℤ) ^ (p - i - 1) * (c * b / p) := by
-  sorry
+  have hcp : IsCoprime c p := by
+    rwa [isCoprime_comm, Int.isCoprime_iff_nat_coprime, Int.natAbs_natCast,
+      hp.out.coprime_iff_not_dvd, ← Int.natCast_dvd]
+  have := pow_stickelbergerElementSmooth_eq_one hcp C
+  rwa [pow_stickelbergerElementSmooth_eq_zpow (hC₀ ▸ dvd_rfl) hC hi,
+    ← orderOf_dvd_iff_zpow_eq_one, hC₀] at this
 
--- Math proof:
--- Let `n = p - i`. Since `p` and `i` are odd, `n` is even, and `2 ≤ n ≤ p - 3`. Let `c` be an
--- integer whose class generates the cyclic group `(ZMod p)ˣ`, so `orderOf (c : ZMod p) = p - 1`
--- and `p ∤ c`. By `dvd_sum_of_ne_one`, `p` divides `∑_b b ^ (n - 1) ⌊c b / p⌋`, and by
--- `Voronoi.dvd_num_bernoulli_of_dvd_sum`, `p` divides the numerator of `B_n`.
 theorem dvd_num_bernoulli {i : ℕ} (hi : Odd i) (hi₃ : 3 ≤ i) (hip : i ≤ p - 2)
-    {C : ClassGroup (𝓞 K)} (hC₁ : C ≠ 1) (hCp : C ^ p = 1)
+    {C : ClassGroup (𝓞 K)} (hC₀ : orderOf C = p)
     (hC : ∀ a : (ZMod p)ˣ, (galEquivZMod p K).symm a • C = C ^ (a : ZMod p).val ^ i) :
     (p : ℤ) ∣ (bernoulli (p - i)).num := by
-  
-  have : IsCyclic (ZMod p)ˣ := by infer_instance
-
-  sorry
+  have hp' : Odd p := hp.out.odd_of_ne_two <| by lia
+  obtain ⟨c, hc⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := (ZMod p)ˣ)
+  rw [Nat.card_units, Nat.card_zmod] at hc
+  refine Voronoi.dvd_num_bernoulli_of_dvd_sum (c := c.val.val) (by simpa [orderOf_units])
+    (hp'.tsub_odd hi) (by lia) (by lia) ?_
+  exact dvd_sum_of_orderOf_eq hC₀ hC (by lia) (by simp [← ZMod.intCast_zmod_eq_zero_iff_dvd])
 
 end Herbrand
