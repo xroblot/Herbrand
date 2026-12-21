@@ -255,15 +255,18 @@ private lemma not_dvd_den_bernoulli_add_indicator {k p : ℕ} (hk : k > 0) [Fact
       mem_pIntegrals_iff_not_dvd_den.mpr (ih m hm_lt hm_pos)
     exact mem_pIntegrals_iff_not_dvd_den.mp (sub_mem hT_int hR)
 
-theorem not_dvd_den_bernoulli {p : ℕ} [hp : Fact p.Prime] {i : ℕ} (hi : Even i)
-    (hip : i < p - 1) :
+theorem not_dvd_den_bernoulli {p : ℕ} [hp : Fact p.Prime] {i : ℕ} (hip : i < p - 1) :
     ¬ p ∣ (bernoulli i).den := by
   obtain rfl | _ := eq_or_ne i 0
   · simpa using hp.out.ne_one
-  obtain ⟨k, rfl⟩ := hi
-  have : ¬p - 1 ∣ k + k := Nat.not_dvd_of_pos_of_lt (by lia) hip
-  have := not_dvd_den_bernoulli_add_indicator (p := p) (by grind : 0 < k)
-  rwa [two_mul, vonStaudtIndicator, ite_eq_right, zero_div, add_zero] at this
+  obtain ⟨k, rfl⟩ | hi := i.even_or_odd
+  · have := not_dvd_den_bernoulli_add_indicator (p := p) (by grind : 0 < k)
+    rwa [two_mul, vonStaudtIndicator, ite_eq_right, zero_div, add_zero] at this
+    exact Nat.not_dvd_of_pos_of_lt (by lia) hip
+  · obtain rfl | hi' := Nat.eq_or_lt_of_le hi.pos
+    · rw [bernoulli_one, Rat.neg_den, Rat.inv_ofNat_den]
+      exact (Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).not.mpr (by lia)
+    · simpa [bernoulli_eq_zero_of_odd hi hi'] using hp.out.ne_one
 
 /-- If the `p`-adic valuation of `M` is at most `N`, then `p ^ N / M` is `p`-integral. -/
 theorem pow_div_mem_pIntegrals' {p M N : ℕ} [Fact p.Prime] (hM : M ≠ 0)

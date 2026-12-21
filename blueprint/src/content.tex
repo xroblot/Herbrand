@@ -721,16 +721,17 @@ $x - y \in p^r \ZZ_{(p)}$.
 
 \begin{lemma}
   \label{lem:bc_bernoulli_integral}
-  \uses{thm:bc_vonStaudt}
+  \uses{thm:bc_vonStaudt, lem:bc_bernoulli_odd}
   \lean{Bernoulli.not_dvd_den_bernoulli}
   \leanok
-  Let $n$ be an even integer with $0 \leq n < p - 1$. Then $B_n \in \ZZ_{(p)}$.
+  Let $n$ be an integer with $0 \leq n < p - 1$. Then $B_n \in \ZZ_{(p)}$.
 \end{lemma}
 
 \begin{proof}
   \leanok
-  The case $n = 0$ is clear since $B_0 = 1$. Otherwise $0 < n < p - 1$, so $(p-1) \nmid n$. In
-  \ref{thm:bc_vonStaudt} with $2k = n$, the prime $p$ does not occur in the sum, so every term
+  The case $n = 0$ is clear since $B_0 = 1$. If $n = 1$, then $B_1 = -1/2$ and $p \neq 2$, since
+  $1 < p - 1$. If $n \geq 3$ is odd, then $B_n = 0$ by \ref{lem:bc_bernoulli_odd}. Otherwise $n$
+  is even and $0 < n < p - 1$, so $(p-1) \nmid n$. In \ref{thm:bc_vonStaudt} with $2k = n$, the prime $p$ does not occur in the sum, so every term
   $1/q$ of the sum is in $\ZZ_{(p)}$. Hence $B_n \in \ZZ_{(p)}$.
 
   In Mathlib, this is also the private lemma
@@ -819,7 +820,7 @@ $x - y \in p^r \ZZ_{(p)}$.
 \begin{theorem}[Voronoi congruence]
   \label{thm:bc_voronoi}
   \uses{lem:bc_voronoi_int, prop:bc_power_sum}
-  \lean{Voronoi.pow_sub_one_mul_bernoulli_sub_div_mem}
+  \lean{Voronoi.pow_sub_one_mul_bernoulli_div_sub_div_mem}
   \leanok
   Let $n$ be an even integer with $2 \leq n \leq p - 1$ and let $c$ be an integer with
   $p \nmid c$. Then
@@ -850,6 +851,7 @@ $x - y \in p^r \ZZ_{(p)}$.
 \end{corollary}
 
 \begin{proof}
+  \leanok
   By \ref{thm:bc_voronoi}, $(c^n - 1) B_n \in p\,\ZZ_{(p)}$. Since $c$ has order $p - 1$ modulo
   $p$ and $(p-1) \nmid n$, the integer $c^n - 1$ is not divisible by $p$, so it is a unit of
   $\ZZ_{(p)}$. Hence $B_n \in p\,\ZZ_{(p)}$, that is, $p$ divides the numerator of $B_n$.

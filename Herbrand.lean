@@ -14,6 +14,7 @@ public import Herbrand.Prereqs.MulChar
 public import Herbrand.Prereqs.MulDistribMulAction
 public import Herbrand.Prereqs.Normal
 public import Herbrand.Prereqs.Padic
+public import Herbrand.Prereqs.Rat
 public import Herbrand.Prereqs.Stickelberger
 public import Herbrand.Prereqs.ZMod
 public import Herbrand.StickelbergerIdeal

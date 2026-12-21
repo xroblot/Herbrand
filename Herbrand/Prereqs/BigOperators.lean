@@ -6,6 +6,10 @@ Authors: Xavier Roblot
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.GroupWithZero.Units.Equiv
+public import Herbrand.Prereqs.ZMod
+public import Mathlib.RingTheory.Coprime.Basic
+public import Mathlib.Data.ZMod.Units
 
 /-!
 # Products of integer powers
@@ -16,6 +20,7 @@ Target in Mathlib: `Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean`, next 
 ## Main results
 
 * `Finset.prod_zpow_eq_zpow_sum`
+* `Finset.prod_range_mul_emod`
 -/
 
 public section
@@ -33,5 +38,16 @@ theorem prod_zpow_eq_zpow_sum (s : Finset ι) (f : ι → ℤ) (g : G) :
   | empty => simp
   | insert i s hi ih =>
     rw [prod_insert hi, ih, sum_insert hi, zpow_add]
+
+@[to_additive sum_range_mul_emod]
+theorem prod_range_mul_emod {M : Type*} [CommMonoid M] {c : ℤ} {m : ℕ} (h : IsCoprime c m)
+    (f : ℤ → M) :
+    ∏ b ∈ range m, f (c * b % m) = ∏ b ∈ range m, f b := by
+  obtain rfl | hm := eq_or_ne m 0
+  · simp
+  have : NeZero m := ⟨hm⟩
+  rw [eq_comm, Finset.prod_range_eq_prod_zmod, ← Equiv.prod_comp (ZMod.unitOfIsCoprime c h).mulLeft,
+    Finset.prod_range_eq_prod_zmod]
+  simp [← ZMod.val_intCast]
 
 end Finset
