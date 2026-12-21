@@ -829,6 +829,7 @@ $x - y \in p^r \ZZ_{(p)}$.
 \end{theorem}
 
 \begin{proof}
+  \leanok
   By \ref{prop:bc_power_sum}, $(c^n - 1)\sum_b b^n \equiv (c^n - 1)\,p\,B_n$ modulo
   $p^2\ZZ_{(p)}$. With \ref{lem:bc_voronoi_int}, we get
   $(c^n - 1)\,p\,B_n \equiv n\,p\,c^{n-1}\sum_b b^{n-1}\lfloor cb/p \rfloor$ modulo
@@ -966,11 +967,177 @@ in that chapter is an auxiliary prime, which plays no role here.
   the component $A(\om^i) = \varepsilon_i A$, where
   $\varepsilon_i = (p-1)^{-1}\sum_a \om^i(a)\sigma_a^{-1} \in \ZZ_p[G]$. Since $A(\om^i)$ is a
   finite abelian $p$-group, it is nontrivial if and only if there is such a class $C \neq 1$. So \ref{thm:herbrand} is the usual statement: if $A(\om^i) \neq 0$, then
-  $p \mid B_{p-i}$. This equivalence is not part of the blueprint.
+  $p \mid B_{p-i}$. This equivalence is not part of the blueprint. For classes of order
+  dividing $p$, Chapter~\ref{chap:minus} uses instead the elements $e_i \in \ZZ[G]$ of
+  \ref{def:mn_idempotent}, which reduce modulo $p$ to the reductions of the $\varepsilon_i$.
 \end{remark}
 
 \begin{remark}
   For $i = 1$, the corollary \ref{cor:bc_dvd_num} does not apply, since $n = p - 1$. In that
-  case, the Stickelberger element $\Theta$ alone shows that every class $C$ with $C^p = 1$ and
-  $\sigma_a(C) = C^{\langle a \rangle}$ for all $a$ is trivial: this is the lemma \texttt{kw\_class\_trivial} of the SKW project.
+  case, every class $C$ with $C^p = 1$ and $\sigma_a(C) = C^{\langle a \rangle}$ for all $a$
+  is trivial, by \ref{prop:hb_dvd_sum} with $c = p + 1$: this is \ref{lem:mn_one}.
+\end{remark}
+
+\chapter{The minus part of the class number}
+\label{chap:minus}
+
+In this chapter, the notation is as in Chapter~\ref{chap:herbrand}. The element
+$J = \sigma_{-1} \in G$ is complex conjugation, $K^+$ is the maximal real subfield of $K$, and
+$h = |\mathrm{Cl}(K)|$, $h^+ = |\mathrm{Cl}(K^+)|$ are the class numbers. The goal is the first
+half of Kummer's criterion for the minus part: if $p$ divides $h^- = h / h^+$, then $p$ divides
+the numerator of some Bernoulli number $B_k$ with $k$ even and $2 \leq k \leq p - 3$.
+
+The class $C$ of Chapter~\ref{chap:herbrand} lies in an eigencomponent of the $p$-torsion of
+$\mathrm{Cl}(K)$. Since this $p$-torsion is killed by $p$, the eigencomponents are cut out by
+elements of $\ZZ[G]$ that are idempotent modulo $p$, and the decomposition only needs two
+identities in $\ZZ[G]$ modulo $p$.
+
+\section{Eigencomponents of a class of order \texorpdfstring{$p$}{p}}
+
+\begin{definition}
+  \label{def:mn_idempotent}
+  For an integer $i$ with $0 \leq i \leq p - 2$, let
+  \[
+    e_i = -\sum_{t \in (\ZZ/p\ZZ)^\times} \langle t \rangle^{p-1-i} \sigma_t \in \ZZ[G].
+  \]
+\end{definition}
+
+\begin{lemma}
+  \label{lem:mn_eigen}
+  \uses{def:mn_idempotent, def:si_groupRing_action}
+  Let $i$ be an integer with $0 \leq i \leq p - 2$, and let $C \in \mathrm{Cl}(K)$ be an ideal
+  class with $C^p = 1$. Then, for all $a \in (\ZZ/p\ZZ)^\times$,
+  \[
+    \sigma_a(C^{e_i}) = (C^{e_i})^{\langle a \rangle^i}.
+  \]
+\end{lemma}
+
+\begin{proof}
+  Since $G$ is commutative, $\sigma_a(C^{e_i}) = C^{\sigma_a e_i}$. Reindexing the sum by
+  $s = at$ gives
+  \[
+    \sigma_a e_i = -\sum_{s} \langle a^{-1} s \rangle^{p-1-i} \sigma_s.
+  \]
+  By Fermat's little theorem, $\langle a^{-1} s \rangle^{p-1-i} \equiv \langle a \rangle^i
+  \langle s \rangle^{p-1-i} \pmod p$, so $\sigma_a e_i \equiv \langle a \rangle^i e_i$ modulo
+  $p\ZZ[G]$. The result follows from $C^p = 1$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:mn_sum}
+  \uses{def:mn_idempotent, def:si_groupRing_action}
+  Let $C \in \mathrm{Cl}(K)$ be an ideal class with $C^p = 1$. Then
+  \[
+    \prod_{i=0}^{p-2} C^{e_i} = C.
+  \]
+\end{lemma}
+
+\begin{proof}
+  The product is $C^{\nu}$ with
+  \[
+    \nu = \sum_{i=0}^{p-2} e_i
+    = -\sum_{t} \Bigl(\sum_{j=1}^{p-1} \langle t \rangle^{j}\Bigr) \sigma_t.
+  \]
+  For $t = 1$, the inner sum is $p - 1 \equiv -1 \pmod p$. For $t \neq 1$, it is $0$ modulo $p$:
+  multiplying it by $\langle t \rangle$ permutes its terms modulo $p$, by Fermat's little
+  theorem, and $\langle t \rangle - 1$ is invertible modulo $p$. Hence $\nu \equiv \sigma_1 = 1$
+  modulo $p\ZZ[G]$, and $C^{\nu} = C$ since $C^p = 1$.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:mn_conj}
+  \uses{def:si_groupRing_action}
+  Let $i$ be a nonnegative integer, and let $D \in \mathrm{Cl}(K)$ be an ideal class with $D^p = 1$,
+  $J(D) = D^{-1}$ and $\sigma_a(D) = D^{\langle a \rangle^i}$ for all
+  $a \in (\ZZ/p\ZZ)^\times$. If $i$ is even, then $D = 1$.
+\end{lemma}
+
+\begin{proof}
+  The element $J$ is $\sigma_{-1}$ and $\langle -1 \rangle = p - 1$, so
+  $D^{-1} = D^{(p-1)^i}$. Since $i$ is even, $(p - 1)^i \equiv 1 \pmod p$, so $D^{-1} = D$.
+  The order of the class $D$ divides both $2$ and $p$, and $p$ is odd.
+\end{proof}
+
+\begin{lemma}
+  \label{lem:mn_one}
+  \uses{prop:hb_dvd_sum}
+  Let $C \in \mathrm{Cl}(K)$ be an ideal class with $C^p = 1$ and
+  $\sigma_a(C) = C^{\langle a \rangle}$ for all $a \in (\ZZ/p\ZZ)^\times$. Then $C = 1$.
+\end{lemma}
+
+\begin{proof}
+  Assume $C \neq 1$, and apply \ref{prop:hb_dvd_sum} with $i = 1$ and $c = p + 1$. For
+  $0 \leq b \leq p - 1$, we have $\lfloor (p+1)b/p \rfloor = b$, so $p$ divides
+  $\sum_{b=1}^{p-1} b^{p-1}$. By Fermat's little theorem, this sum is congruent to
+  $p - 1$ modulo $p$, a contradiction.
+\end{proof}
+
+\begin{theorem}
+  \label{thm:mn_minus_class}
+  \uses{lem:mn_eigen, lem:mn_sum, lem:mn_conj, lem:mn_one, thm:herbrand}
+  Assume that there is an ideal class $C \in \mathrm{Cl}(K)$ with $C \neq 1$, $C^p = 1$ and
+  $J(C) = C^{-1}$. Then there is an even integer $k$ with $2 \leq k \leq p - 3$ such that $p$
+  divides the numerator of $B_k$.
+\end{theorem}
+
+\begin{proof}
+  By \ref{lem:mn_sum}, there is an integer $i$ with $0 \leq i \leq p - 2$ such that the class
+  $D = C^{e_i}$ is not trivial. It satisfies $D^p = 1$, and $\sigma_a(D) = D^{\langle a
+  \rangle^i}$ for all $a$ by \ref{lem:mn_eigen}. Since $G$ is commutative,
+  $J(D) = J(C)^{e_i} = D^{-1}$. By \ref{lem:mn_conj}, the integer $i$ is odd, and $i \neq 1$
+  by \ref{lem:mn_one}. So $3 \leq i \leq p - 2$, and \ref{thm:herbrand} shows that $p$ divides
+  the numerator of $B_{p-i}$. The integer $k = p - i$ is even and $2 \leq k \leq p - 3$.
+\end{proof}
+
+\section{The minus part of the class number}
+
+\begin{lemma}
+  \label{lem:mn_norm_ext}
+  Let $\iota : \mathrm{Cl}(K^+) \to \mathrm{Cl}(K)$ be the map induced by extension of ideals,
+  and let $N : \mathrm{Cl}(K) \to \mathrm{Cl}(K^+)$ be the map induced by the relative norm.
+  Then, for every $C \in \mathrm{Cl}(K)$,
+  \[
+    \iota(N(C)) = C \, J(C).
+  \]
+\end{lemma}
+
+\begin{proof}
+  The extension $K/K^+$ is Galois with group $\{1, J\}$. For an ideal $I$ of $\cO_K$, the
+  extension of $N_{K/K^+}(I)$ to $\cO_K$ is $I \, J(I)$.
+\end{proof}
+
+\begin{proposition}
+  \label{prop:mn_exists_minus_class}
+  \uses{lem:mn_norm_ext}
+  Assume that $v_p(h^+) < v_p(h)$. Then there is an ideal class $C \in \mathrm{Cl}(K)$ with
+  $C \neq 1$, $C^p = 1$ and $J(C) = C^{-1}$.
+\end{proposition}
+
+\begin{proof}
+  Let $\varphi : \mathrm{Cl}(K) \to \mathrm{Cl}(K)$ be the group homomorphism
+  $C \mapsto C \, J(C)$. Its kernel is the subgroup of classes with $J(C) = C^{-1}$. By
+  \ref{lem:mn_norm_ext}, its image is $\iota(N(\mathrm{Cl}(K)))$, a quotient of a subgroup of
+  $\mathrm{Cl}(K^+)$, so its order divides $h^+$. Hence the order of the kernel, which is
+  $h / |\operatorname{im} \varphi|$, is divisible by $p$. By Cauchy's theorem, the kernel
+  contains an element of order $p$.
+\end{proof}
+
+\begin{theorem}
+  \label{thm:mn_kummer_minus}
+  \uses{prop:mn_exists_minus_class, thm:mn_minus_class}
+  Assume that $v_p(h^+) < v_p(h)$. Then there is an even integer $k$ with
+  $2 \leq k \leq p - 3$ such that $p$ divides the numerator of $B_k$.
+\end{theorem}
+
+\begin{proof}
+  Combine \ref{prop:mn_exists_minus_class} and \ref{thm:mn_minus_class}.
+\end{proof}
+
+\begin{remark}
+  The class number $h^+$ divides $h$, so the hypothesis says that $p$ divides
+  $h^- = h / h^+$. The divisibility $h^+ \mid h$ comes from the surjectivity of the norm map
+  $N$, which uses class field theory, since $K/K^+$ is ramified at the prime above $p$. It is
+  not needed here. The converse of \ref{thm:mn_kummer_minus} follows from the analytic class
+  number formula for $h^-$. The full Kummer criterion, with $h$ in place of $h^-$, also needs
+  the implication $p \mid h^+ \Rightarrow p \mid h^-$, which uses class field theory.
 \end{remark}

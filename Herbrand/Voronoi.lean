@@ -6,6 +6,7 @@ Authors: Xavier Roblot
 module
 
 public import Herbrand.Prereqs.Bernoulli
+public import Herbrand.Prereqs.Padic
 public import Herbrand.Prereqs.ZMod
 
 /-!
@@ -79,44 +80,52 @@ theorem _root_.ZMod.intCast_pow_eq_emod_pow_add (x : ℤ) (n b : ℕ) :
 
 theorem sq_dvd_pow_sub_one_mul_sum_range_pow_sub {c : ℤ} (hc : ¬ (p : ℤ) ∣ c) {n : ℕ} :
     (p : ℤ) ^ 2 ∣ (c ^ n - 1) * ∑ b ∈ range p, (b : ℤ) ^ n -
-      n * p * c ^ (n - 1) * ∑ b ∈ range p, (b : ℤ) ^ (n - 1) * (c * b / p) := by
+      p * (n * c ^ (n - 1) * ∑ x ∈ range p, x ^ (n - 1) * (c * x / p)) := by
   rw [← Nat.cast_pow, ← ZMod.intCast_eq_intCast_iff_dvd_sub, eq_comm]
   push_cast
   have h₁ : ∑ b ∈ range p, ((c * b % p : ℤ): ZMod (p ^ 2)) ^ n =
-      ∑ b ∈ range p, (b : ZMod (p ^ 2)) ^ n := by
-    rw [eq_comm, Finset.sum_range_eq_sum_zmod, ← Equiv.sum_comp
-      (Equiv.mulLeft₀ (c : ZMod p) (by rwa [ne_eq, ZMod.intCast_zmod_eq_zero_iff_dvd])),
-      Finset.sum_range_eq_sum_zmod]
-    simp [Equiv.mulLeft₀_apply, ← ZMod.val_intCast]
+       ∑ b ∈ range p, (b : ZMod (p ^ 2)) ^ n := by
+     rw [eq_comm, Finset.sum_range_eq_sum_zmod, ← Equiv.sum_comp
+       (Equiv.mulLeft₀ (c : ZMod p) (by rwa [ne_eq, ZMod.intCast_zmod_eq_zero_iff_dvd])),
+       Finset.sum_range_eq_sum_zmod]
+     simp [Equiv.mulLeft₀_apply, ← ZMod.val_intCast]
   have h₂ {x : ℕ} : (p : ZMod (p ^ 2)) * ↑(c * ↑x % ↑p) ^ (n - 1) = p * (c * x) ^ (n - 1) := by
-    norm_cast
-    rw [ZMod.intCast_eq_intCast_iff, Nat.cast_pow, pow_two]
-    exact Int.ModEq.mul_left' <| Int.ModEq.pow _ <| Int.mod_modEq _ _
+     norm_cast
+     rw [ZMod.intCast_eq_intCast_iff, Nat.cast_pow, pow_two]
+     exact Int.ModEq.mul_left' <| Int.ModEq.pow _ <| Int.mod_modEq _ _
   calc
-    _ = (∑ b ∈ range p, ↑(c ^ n) * ↑(b ^ n : ℤ) - ∑ b ∈ range p, ↑(b ^ n : ℤ) : ZMod (p ^ 2)) := by
+    _ = ∑ b ∈ range p, ↑(c * b) ^ n - ∑ b ∈ range p, (b : ZMod (p ^ 2)) ^ n := by
       rw [sub_mul, one_mul, Finset.mul_sum]
-      norm_cast
-    _ = ∑ b ∈ range p, ↑n * (↑p * ↑(c * ↑b % ↑p) ^ (n - 1)) * ↑(c * ↑b / ↑p) := by
-      simp_rw [Int.cast_pow, ← mul_pow, ← Int.cast_mul, Int.cast_natCast,
-        fun x ↦ ZMod.intCast_pow_eq_emod_pow_add (c * x), Finset.sum_add_distrib, h₁,
-        add_sub_cancel_left]
-      refine Finset.sum_congr rfl fun _ _ ↦ by ring
-    _ = _ := by
-      simp_rw [h₂, mul_assoc, ← Finset.mul_sum, mul_pow, mul_assoc, ← Finset.mul_sum]
+      simp_rw [Int.cast_mul, mul_pow, Int.cast_natCast]
+    _ = ∑ x ∈ range p, ↑n * ↑p * ↑(c * ↑x / ↑p) * ↑(c * ↑x % ↑p) ^ (n - 1) := by
+      simp_rw [fun x ↦ ZMod.intCast_pow_eq_emod_pow_add (c * x)]
+      rw [Finset.sum_add_distrib, h₁, add_sub_cancel_left]
+    _ = ∑ b ∈ range p, ↑p * (↑n * ↑(c * ↑b) ^ (n - 1)) * ↑(c * ↑b / ↑p) := by
+      refine Finset.sum_congr rfl fun b _ ↦ ?_
+      rw [mul_assoc, mul_mul_mul_comm, h₂, Int.cast_mul, Int.cast_natCast]
+      ring
+    _ = ↑p * (↑n * ↑c ^ (n - 1) * ∑ x ∈ range p, ↑x ^ (n - 1) * ↑(c * ↑x / ↑p)) := by
+      rw [Finset.mul_sum, Finset.mul_sum]
+      refine Finset.sum_congr rfl fun b _ ↦ by simp [mul_pow, mul_assoc]
 
--- Math proof:
--- By `sum_range_pow_sub_mul_bernoulli_div_mem`, `(∑_b b ^ n - p B_n) / p² ∈ ℤ_(p)`, and by
--- `sq_dvd_pow_sub_one_mul_sum_range_pow_sub`, the quotient
--- `((c ^ n - 1) ∑_b b ^ n - n p c ^ (n-1) S(c, n)) / p²` is an integer. The difference of
--- the second and `c ^ n - 1` times the first is the claim.
 theorem pow_sub_one_mul_bernoulli_sub_div_mem {c : ℤ} (hc : ¬ (p : ℤ) ∣ c) {n : ℕ} (hn : Even n)
     (hn₂ : 2 ≤ n) (hnp : n ≤ p - 1) :
     ((c ^ n - 1) * bernoulli n -
       n * c ^ (n - 1) * ∑ b ∈ range p, (b : ℤ) ^ (n - 1) * (c * b / p)) / p ∈
         (Rat.padicValuation p).integer := by
-  
-
-  sorry
+  have hp₀ : (p : ℚ) ≠ 0 := by simpa using hp.out.ne_zero
+  have heq₁ := Subring.mul_mem _ (intCast_mem (Rat.padicValuation p).integer (c ^ n - 1)) <|
+      sum_range_pow_sub_mul_bernoulli_div_mem hn hn₂ hnp
+  push_cast at heq₁
+  rw [← mul_div_mul_left _ _ hp₀, ← pow_two, mul_sub, ← add_mem_cancel_left heq₁, ← mul_div_assoc,
+    ← add_div, mul_sub, ← add_sub_assoc, add_comm_sub, mul_left_comm, sub_self, add_zero,
+    Valuation.mem_integer_iff, Valuation.map_div, Valuation.map_pow, Rat.padicValuation_self,
+    ← WithZero.exp_nsmul, nsmul_eq_mul, Nat.cast_ofNat, mul_neg, mul_one, div_le_one₀ (by simp)]
+  norm_cast
+  change _ ≤ WithZero.exp (- (2 : ℕ) : ℤ)
+  rw [Rat.padicValuation_cast, Int.padicValuation_le_exp_neg_iff]
+  push_cast
+  exact sq_dvd_pow_sub_one_mul_sum_range_pow_sub hc
 
 -- Math proof:
 -- Write `S = ∑_b b ^ (n-1) ⌊c b / p⌋ = p k`. By `pow_sub_one_mul_bernoulli_sub_div_mem`,
