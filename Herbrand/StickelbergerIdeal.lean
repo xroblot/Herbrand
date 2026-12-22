@@ -32,7 +32,7 @@ This is Chapter 1 of the blueprint.
 * `Stickelberger.isPrincipal_pow_of_mem_stickelbergerIdeal`: if `ν` lies in the Stickelberger
   ideal and `𝔭` is a maximal ideal of `𝓞 k` above an odd prime not dividing `m`, then the ideal
   `𝔭 ^ ν` is principal.
-* `Stickelberger.pow_eq_one_of_mem_stickelbergerIdeal`: the Stickelberger ideal annihilates the
+* `Stickelberger.stickelbergerIdeal_le_annihilator`: the Stickelberger ideal annihilates the
   class group of `k`.
 -/
 

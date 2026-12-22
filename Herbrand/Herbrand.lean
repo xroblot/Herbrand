@@ -22,7 +22,7 @@ This is Chapter 3 of the blueprint.
 
 @[expose] public section
 
-open Finset NumberField IsCyclotomicExtension Rat Stickelberger
+open Finset NumberField IsCyclotomicExtension Rat Stickelberger Representation
 
 namespace Herbrand
 
@@ -40,18 +40,16 @@ theorem inv_smul_eq_pow {C : ClassGroup (𝓞 K)} (hCp : orderOf C ∣ p) {i : �
       ZMod.natCast_zmod_val, ZMod.natCast_zmod_val, pow_sub₀ _ t.ne_zero hi,
       ZMod.pow_card_sub_one_eq_one t.ne_zero, one_mul, Units.val_inv_eq_inv_val, inv_pow]
 
-theorem pow_stickelbergerElementSmooth_eq_zpow {C : ClassGroup (𝓞 K)} (hCp : orderOf C ∣ p) {i : ℕ}
+theorem prod_smul_zpow_eq_zpow {C : ClassGroup (𝓞 K)} (hCp : orderOf C ∣ p) {i : ℕ}
     (hC : ∀ a : (ZMod p)ˣ, (galEquivZMod p K).symm a • C = C ^ (a : ZMod p).val ^ i)
     (hi : i ≤ p - 1) (c : ℤ) :
-    C ^ stickelbergerElementSmooth K p c =
+    ∏ a : (ZMod p)ˣ, ((galEquivZMod p K).symm a⁻¹ • C) ^ (c * (a : ZMod p).val / p) =
       C ^ ∑ b ∈ range p, (b : ℤ) ^ (p - i - 1) * (c * b / p) := by
-  rw [stickelbergerElementSmooth_def, MonoidAlgebra.pow_sum (Group.isUnit C),
-    ← Finset.prod_zpow_eq_zpow_sum, Finset.prod_range_eq_prod_zmod,
+  rw [← Finset.prod_zpow_eq_zpow_sum, Finset.prod_range_eq_prod_zmod,
     Fintype.prod_eq_prod_compl_mul (0 : ZMod p), ZMod.natCast_val, ZMod.cast_zero,
     mul_zero, Int.zero_ediv, mul_zero, zpow_ofNat, pow_zero, mul_one, Fintype.prod_compl_zero]
   refine Finset.prod_congr rfl fun b _ ↦ ?_
-  rw [MonoidAlgebra.pow_single, inv_smul_eq_pow hCp hC hi, ← zpow_natCast, ← zpow_mul,
-    Int.natCast_pow]
+  rw [inv_smul_eq_pow hCp hC hi, ← zpow_natCast, ← zpow_mul, Int.natCast_pow]
 
 theorem dvd_sum_of_orderOf_eq {C : ClassGroup (𝓞 K)} (hC₀ : orderOf C = p) {i : ℕ}
     (hC : ∀ a : (ZMod p)ˣ, (galEquivZMod p K).symm a • C = C ^ (a : ZMod p).val ^ i)
@@ -60,9 +58,14 @@ theorem dvd_sum_of_orderOf_eq {C : ClassGroup (𝓞 K)} (hC₀ : orderOf C = p) 
   have hcp : IsCoprime c p := by
     rwa [isCoprime_comm, Int.isCoprime_iff_nat_coprime, Int.natAbs_natCast,
       hp.out.coprime_iff_not_dvd, ← Int.natCast_dvd]
-  have := pow_stickelbergerElementSmooth_eq_one hcp C
-  rwa [pow_stickelbergerElementSmooth_eq_zpow (hC₀ ▸ dvd_rfl) hC hi,
-    ← orderOf_dvd_iff_zpow_eq_one, hC₀] at this
+  have := Module.mem_annihilator.mp (stickelbergerElementSmooth_mem_annihilator (k := K) hcp)
+    ((ClassGroup.rep _ _).asModuleEquiv.symm (.ofMul C))
+  rw [← (ClassGroup.rep _ _).asModuleEquiv.map_eq_zero_iff, asModuleEquiv_map_smul,
+    stickelbergerElementSmooth_def, map_sum, LinearMap.sum_apply] at this
+  simp_rw [asAlgebraHom_single, LinearMap.smul_apply, LinearEquiv.apply_symm_apply,
+    ofMulDistribMulAction_apply_apply, toMul_ofMul, ← ofMul_zpow, ← ofMul_prod,
+    ofMul_eq_zero] at this
+  rwa [prod_smul_zpow_eq_zpow (hC₀ ▸ dvd_rfl) hC hi, ← orderOf_dvd_iff_zpow_eq_one, hC₀] at this
 
 theorem dvd_num_bernoulli {i : ℕ} (hi : Odd i) (hi₃ : 3 ≤ i) (hip : i ≤ p - 2)
     {C : ClassGroup (𝓞 K)} (hC₀ : orderOf C = p)

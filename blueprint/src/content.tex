@@ -612,7 +612,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \begin{theorem}
   \label{thm:si_annihilates}
   \uses{thm:si_principal, lem:class_coprime_rep, def:si_groupRing_action}
-  \lean{Stickelberger.pow_eq_one_of_mem_stickelbergerIdeal}
+  \lean{Stickelberger.stickelbergerIdeal_le_annihilator}
   \leanok
   Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$. The Stickelberger ideal $I$ of $k$
   annihilates the class group $\mathrm{Cl}(k)$: for every $\nu \in \ZZ[G]$ such that
@@ -896,7 +896,7 @@ in that chapter is an auxiliary prime, which plays no role here.
 \begin{lemma}
   \label{lem:hb_theta_c_action}
   \uses{lem:hb_inv_action, lem:si_theta_c, def:si_groupRing_action}
-  \lean{Herbrand.pow_stickelbergerElementSmooth_eq_zpow}
+  \lean{Herbrand.prod_smul_zpow_eq_zpow}
   \leanok
   Let $i$ be an integer with $0 \leq i \leq p - 1$, and let $C \in \mathrm{Cl}(K)$ be an
   ideal class such that $C^p = 1$ and $\sigma_a(C) = C^{\langle a \rangle^i}$ for all
