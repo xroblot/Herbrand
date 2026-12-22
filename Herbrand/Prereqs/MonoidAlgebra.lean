@@ -10,6 +10,7 @@ public import Mathlib.Algebra.MonoidAlgebra.Defs
 /-!
 # Complements on monoid algebras
 
+* For `r` in `R`, `single m r = r • single m 1`.
 * If `M` is finite, every element of `R[M]` is the sum over all of `M` of its terms.
 * An element `r` of `R` divides `f` in `R[M]` if and only if it divides every coefficient of `f`.
 -/
@@ -21,6 +22,9 @@ open scoped MonoidAlgebra
 namespace MonoidAlgebra
 
 variable {R M : Type*} [Semiring R]
+
+theorem smul_single_one (m : M) (r : R) : r • single m (1 : R) = single m r := by
+  rw [smul_single', mul_one]
 
 theorem sum_single_coeff [Fintype M] (f : R[M]) : ∑ m, single m (f.coeff m) = f := by
   conv_rhs => rw [← f.sum_coeff_single, Finsupp.sum_fintype _ _ (by simp)]

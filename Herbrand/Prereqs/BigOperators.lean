@@ -6,6 +6,7 @@ Authors: Xavier Roblot
 module
 
 public import Mathlib.Algebra.BigOperators.Group.Finset.Basic
+public import Mathlib.Algebra.BigOperators.Intervals
 public import Mathlib.Algebra.GroupWithZero.Units.Equiv
 public import Herbrand.Prereqs.ZMod
 public import Mathlib.RingTheory.Coprime.Basic
@@ -21,6 +22,7 @@ Target in Mathlib: `Mathlib/Algebra/BigOperators/Group/Finset/Basic.lean`, next 
 
 * `Finset.prod_zpow_eq_zpow_sum`
 * `Finset.prod_range_mul_emod`
+* `Finset.prod_range_reflect'`
 -/
 
 public section
@@ -49,5 +51,11 @@ theorem prod_range_mul_emod {M : Type*} [CommMonoid M] {c : ℤ} {m : ℕ} (h : 
   rw [eq_comm, Finset.prod_range_eq_prod_zmod, ← Equiv.prod_comp (ZMod.unitOfIsCoprime c h).mulLeft,
     Finset.prod_range_eq_prod_zmod]
   simp [← ZMod.val_intCast]
+
+@[to_additive]
+theorem prod_range_reflect' {M : Type*} [CommMonoid M] (f : ℕ → M) (n : ℕ) :
+    ∏ j ∈ range n, f (n - j) = ∏ j ∈ range n, f (j + 1) := by
+  rw [← prod_range_reflect (fun j ↦ f (j + 1))]
+  exact prod_congr rfl fun j hj ↦ congr_arg f (by have := mem_range.mp hj; lia)
 
 end Finset

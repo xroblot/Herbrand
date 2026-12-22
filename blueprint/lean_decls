@@ -58,3 +58,8 @@ Herbrand.inv_smul_eq_pow
 Herbrand.prod_smul_zpow_eq_zpow
 Herbrand.dvd_sum_of_orderOf_eq
 Herbrand.dvd_num_bernoulli
+Minus.idempotent
+Minus.single_smul_idempotent_smul
+Minus.sum_idempotent_smul
+Minus.eq_zero_of_even
+Minus.eq_zero_of_single_smul_eq_val_smul

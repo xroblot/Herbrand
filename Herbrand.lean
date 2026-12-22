@@ -7,12 +7,14 @@ module
 
 public import Herbrand.Basic
 public import Herbrand.Herbrand
+public import Herbrand.Minus
 public import Herbrand.Prereqs.Bernoulli
 public import Herbrand.Prereqs.BigOperators
 public import Herbrand.Prereqs.Ideal
 public import Herbrand.Prereqs.MonoidAlgebra
 public import Herbrand.Prereqs.MulChar
 public import Herbrand.Prereqs.Normal
+public import Herbrand.Prereqs.OrderOfElement
 public import Herbrand.Prereqs.Padic
 public import Herbrand.Prereqs.Rat
 public import Herbrand.Prereqs.Stickelberger
