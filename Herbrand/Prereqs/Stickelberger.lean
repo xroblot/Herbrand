@@ -7,6 +7,7 @@ module
 
 public import Herbrand.Prereqs.MulDistribMulAction
 public import Mathlib.NumberTheory.NumberField.Cyclotomic.Stickelberger
+public import Mathlib.RepresentationTheory.Basic
 
 /-!
 # The Stickelberger element
@@ -16,20 +17,34 @@ of `ℤ[Gal(k/ℚ)]` on the class group.
 
 ## Main results
 
+* `ClassGroup.rep`
 * `Stickelberger.stickelbergerElement`
-* `pow_stickelbergerElement_eq_one`
+* `stickelbergerElement_mem_annihilator`
 -/
 
 public section
 
-open IsCyclotomicExtension Rat NumberField
+open IsCyclotomicExtension Rat NumberField Representation
+
+open scoped MonoidAlgebra
+
+namespace ClassGroup
+
+variable (G R : Type*) [Group G] [CommRing R] [IsDedekindDomain R] [MulSemiringAction G R]
+
+noncomputable abbrev rep : Representation ℤ G (Additive (ClassGroup R)) :=
+  ofMulDistribMulAction G (ClassGroup R)
+
+end ClassGroup
+
+scoped[Stickelberger] notation3 "Cl(" k ")" => (ClassGroup.rep Gal(k/ℚ) (𝓞 k)).asModule
 
 namespace Stickelberger
 
 /-- The Stickelberger element `θ = ∑ a • σₐ⁻¹ ∈ ℤ[Gal(k/ℚ)]`, where `σₐ` sends `ζ` to `ζ ^ a` and
 `a` runs over the representatives in `[0, m)` of the units of `ZMod m`. -/
 noncomputable def stickelbergerElement (k : Type*) [Field k] [NumberField k] (m : ℕ) [NeZero m]
-    [IsCyclotomicExtension {m} ℚ k] : MonoidAlgebra ℤ Gal(k/ℚ) :=
+    [IsCyclotomicExtension {m} ℚ k] : ℤ[Gal(k/ℚ)] :=
   ∑ a : (ZMod m)ˣ, MonoidAlgebra.single ((galEquivZMod m k).symm a)⁻¹ (a.val.val : ℤ)
 
 theorem stickelbergerElement_def (k : Type*) [Field k] [NumberField k] (m : ℕ) [NeZero m]
@@ -48,11 +63,16 @@ theorem coeff_stickelbergerElement (k : Type*) [Field k] [NumberField k] (m : �
   simp [MonoidAlgebra.coeff_sum, MonoidAlgebra.coeff_single, Finsupp.single_apply]
 
 /-- The Stickelberger element annihilates the class group. -/
-theorem _root_.pow_stickelbergerElement_eq_one (k : Type*) [Field k] [NumberField k] (m : ℕ)
-    [NeZero m] [IsCyclotomicExtension {m} ℚ k] (C : ClassGroup (𝓞 k)) :
-    C ^ stickelbergerElement k m = 1 := by
-  simp_rw [stickelbergerElement, MonoidAlgebra.pow_sum (Group.isUnit C), MonoidAlgebra.pow_single]
-  exact_mod_cast stickelberger_theorem m C
+theorem _root_.stickelbergerElement_mem_annihilator (k : Type*) [Field k] [NumberField k] (m : ℕ)
+    [NeZero m] [IsCyclotomicExtension {m} ℚ k] :
+    stickelbergerElement k m ∈
+      Module.annihilator ℤ[Gal(k/ℚ)] Cl(k) := by
+  refine Module.mem_annihilator.mpr fun C ↦ ?_
+  rw [← (ClassGroup.rep _ _).asModuleEquiv.map_eq_zero_iff]
+  rw [asModuleEquiv_map_smul, stickelbergerElement, map_sum, LinearMap.sum_apply]
+  simp_rw [asAlgebraHom_single, LinearMap.smul_apply, ofMulDistribMulAction_apply_apply,
+    ← ofMul_zpow, ← ofMul_prod]
+  exact congr_arg Additive.ofMul (stickelberger_theorem m _)
 
 section MemRange
 

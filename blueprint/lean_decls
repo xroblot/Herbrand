@@ -12,7 +12,7 @@ Stickelberger.span_singleton_eq_prod_of_gaussSum_pow_eq
 Stickelberger.isPrincipal_prod_smul_pow_of_coprime
 ClassGroup.exists_mk0_eq_and_isCoprime
 stickelberger_theorem
-pow_stickelbergerElement_eq_one
+stickelbergerElement_mem_annihilator
 MonoidAlgebra.pow_def
 MonoidAlgebra.pow_add
 MonoidAlgebra.pow_mul

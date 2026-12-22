@@ -239,7 +239,7 @@ The statements of this section are proved in the Stickelberger PR. We do not rep
 \begin{corollary}
   \label{cor:stickelberger_annihilates}
   \uses{def:stickelberger_element, thm:stickelberger, lem:class_coprime_rep}
-  \lean{stickelberger_theorem, pow_stickelbergerElement_eq_one}
+  \lean{stickelberger_theorem, stickelbergerElement_mem_annihilator}
   \mathlibok
   Let $k$ be a number field isomorphic to $\QQ(\zeta_m)$. The Stickelberger element $\Theta$
   annihilates the ideal class group $\mathrm{Cl}(k)$: for every ideal class $c$,
@@ -518,7 +518,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
   \label{lem:si_gamma_pow_ideal}
   \lean{Stickelberger.spanSingleton_eq_pow_mul_stickelbergerElement,
     Stickelberger.algebraMap_galEquivZMod_symm_apply,
-    Stickelberger.spanSingleton_galEquivZMod_symm_apply}
+    Stickelberger.spanSingleton_apply_eq_prod}
   \leanok
   \uses{def:si_gamma, def:si_groupRing_action, lem:si_gamma_galF, lem:si_restrict_surjective,
         lem:gauss_sum_power_in_cyclotomic, lem:gauss_sum_factorization_cyclotomic}
@@ -633,7 +633,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \begin{corollary}
   \label{cor:si_theta}
   \uses{thm:si_annihilates, def:si_stickelberger_ideal}
-  \lean{Stickelberger.pow_stickelbergerElement_eq_one'}
+  \lean{Stickelberger.stickelbergerElement_mem_annihilator'}
   \leanok
   The Stickelberger element $\Theta$ annihilates $\mathrm{Cl}(k)$. This recovers
   \ref{cor:stickelberger_annihilates}.
@@ -647,7 +647,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
 \begin{corollary}
   \label{cor:si_theta_c}
   \uses{thm:si_annihilates, lem:si_theta_c}
-  \lean{Stickelberger.pow_stickelbergerElementSmooth_eq_one}
+  \lean{Stickelberger.stickelbergerElementSmooth_mem_annihilator}
   \leanok
   Let $c$ be an integer coprime to $m$. Then $\Theta_c$ annihilates $\mathrm{Cl}(k)$: for every
   ideal class $C$,

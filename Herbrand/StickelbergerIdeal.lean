@@ -5,6 +5,7 @@ Authors: Xavier Roblot
 -/
 module
 
+public import Herbrand.Prereqs.Ideal
 public import Herbrand.Prereqs.MonoidAlgebra
 public import Herbrand.Prereqs.MulChar
 public import Herbrand.Prereqs.MulDistribMulAction
@@ -376,7 +377,7 @@ section PrimePow
 
 open Ideal FractionalIdeal
 
-open scoped nonZeroDivisors
+open scoped nonZeroDivisors Pointwise
 
 variable {p : ℕ} [Fact p.Prime] [Fact (Odd p)] [NeZero p] {f : ℕ} [NeZero f] {m d : ℕ} [NeZero m]
   [NeZero (p ^ f - 1)] [Fact ((p ^ f - 1).Coprime p)]
@@ -415,19 +416,17 @@ theorem algebraMap_galEquivZMod_symm_apply (hmd : p ^ f - 1 = m * d) {Γ : 𝓞 
 
 include 𝓟 in
 omit [NeZero (p ^ f - 1)] [Fact ((p ^ f - 1).Coprime p)] in
-theorem spanSingleton_galEquivZMod_symm_apply (hmf : orderOf (p : ZMod m) = f)
+theorem spanSingleton_apply_eq_prod (hmf : orderOf (p : ZMod m) = f)
     (hmd : p ^ f - 1 = m * d) {Γ : 𝓞 k}
     (hΓ : Stickelberger.gaussSum (p ^ f - 1) L P hζ d ^ m = algebraMap (𝓞 k) (𝓞 L) Γ)
-    (b : (ZMod m)ˣ) :
-    spanSingleton (𝓞 k)⁰ ((galEquivZMod m k).symm b Γ : k) =
-      (𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ (σ[b, 1] * stickelbergerElement k m) := by
-  have h𝔭 : IsUnit (𝔭 : FractionalIdeal (𝓞 k)⁰ k) := by simp [IsMaximal.ne_bot_of_isIntegral_int]
+    (g : Gal(k/ℚ)) :
+    spanSingleton (𝓞 k)⁰ (g Γ : k) =
+      ∏ a : (ZMod m)ˣ, ((g * ((galEquivZMod m k).symm a)⁻¹) •
+        (𝔭 : FractionalIdeal (𝓞 k)⁰ k)) ^ a.val.val := by
   rw [← AlgEquiv.smul_def, ← spanSingleton_smul, ← coeIdeal_span_singleton Γ,
     span_singleton_eq_prod_of_gaussSum_pow_eq 𝓟 𝔭 hmf hmd hΓ, ← coeIdealHom_apply, map_prod,
-    MonoidAlgebra.pow_mul h𝔭, MonoidAlgebra.pow_single, zpow_one, stickelbergerElement_def,
-    MonoidAlgebra.pow_sum h𝔭]
-  simp_rw [MonoidAlgebra.pow_single, map_pow, coeIdealHom_apply, coeIdeal_smul, map_inv,
-    zpow_natCast]
+    Finset.smul_prod']
+  simp_rw [map_pow, smul_pow', coeIdealHom_apply, coeIdeal_smul, mul_smul]
 
 variable (L P hζ)
 
@@ -435,8 +434,10 @@ include 𝓟 in
 theorem spanSingleton_eq_pow_mul_stickelbergerElement (hmf : orderOf (p : ZMod m) = f)
     (hmd : p ^ f - 1 = m * d) (β : ℤ[Gal(k/ℚ)]) :
     ∃ y, algebraMap k L y = prodGaussSum (p ^ f - 1) m d L P hζ β ^ m ∧
-      spanSingleton (𝓞 k)⁰ y = (𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ (β * stickelbergerElement k m) := by
-  have h𝔭 : IsUnit (𝔭 : FractionalIdeal (𝓞 k)⁰ k) := by simp [IsMaximal.ne_bot_of_isIntegral_int]
+      spanSingleton (𝓞 k)⁰ y =
+        ∏ g, (g • (𝔭 : FractionalIdeal (𝓞 k)⁰ k)) ^ (β * stickelbergerElement k m).coeff g := by
+  have h𝔭 (g : Gal(k/ℚ)) : g • (𝔭 : FractionalIdeal (𝓞 k)⁰ k) ≠ 0 := by
+    simp [← coeIdeal_smul, IsMaximal.ne_bot_of_isIntegral_int]
   induction β using MonoidAlgebra.induction_linear with
   | zero => exact ⟨1, by simp⟩
   | add α₁ α₂ h₁ h₂ =>
@@ -444,7 +445,8 @@ theorem spanSingleton_eq_pow_mul_stickelbergerElement (hmf : orderOf (p : ZMod m
     obtain ⟨y₂, hy₂, hy₂'⟩ := h₂
     refine ⟨y₁ * y₂, ?_, ?_⟩
     · rw [map_mul, hy₁, hy₂, prodGaussSum_add, mul_pow]
-    · rw [add_mul, MonoidAlgebra.pow_add h𝔭, map_mul, hy₁', hy₂']
+    · rw [add_mul, MonoidAlgebra.coeff_add, map_mul, hy₁', hy₂', ← Finset.prod_mul_distrib]
+      simp_rw [add_apply, zpow_add₀ (h𝔭 _)]
   | single g r =>
     obtain ⟨b, rfl⟩ : ∃ b, g = (galEquivZMod m k).symm b := ⟨(galEquivZMod m k g), by simp⟩
     obtain ⟨y, hy⟩ := exists_gaussSum_pow_eq_algebraMap L P hζ k hmd
@@ -452,22 +454,24 @@ theorem spanSingleton_eq_pow_mul_stickelbergerElement (hmf : orderOf (p : ZMod m
     · rw [map_zpow₀, algebraMap_galEquivZMod_symm_apply hmd hy, prodGaussSum_single,
         RingOfIntegers.coe_eq_algebraMap, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul,
         mul_comm r]
-    · rw [map_zpow₀, spanSingleton_galEquivZMod_symm_apply 𝔭 𝓟 hmf hmd hy,
-        show σ[b, r] = r • σ[b, 1] by simp, smul_mul_assoc, MonoidAlgebra.pow_zsmul h𝔭]
+    · rw [map_zpow₀, spanSingleton_apply_eq_prod 𝔭 𝓟 hmf hmd hy, ← Finset.prod_zpow]
+      refine Fintype.prod_equiv (((galEquivZMod m k).symm.toEquiv.trans (Equiv.inv _)).trans
+        (Equiv.mulLeft ((galEquivZMod m k).symm b))) _ _ fun a ↦ ?_
+      simp [MonoidAlgebra.coeff_single_mul_apply, ← zpow_natCast, ← zpow_mul, mul_comm]
 
 include 𝓟 in
 theorem spanSingleton_eq_pow_of_mul_eq (hmf : orderOf (p : ZMod m) = f)
     (hmd : p ^ f - 1 = m * d) {ν β : ℤ[Gal(k/ℚ)]} (hν : β * stickelbergerElement k m = m * ν) :
     ∃ x : k, algebraMap k L x = prodGaussSum (p ^ f - 1) m d L P hζ β ∧
-      spanSingleton (𝓞 k)⁰ x = (𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ ν := by
+      spanSingleton (𝓞 k)⁰ x = ∏ g, (g • (𝔭 : FractionalIdeal (𝓞 k)⁰ k)) ^ ν.coeff g := by
   obtain ⟨y, hy, hy'⟩ := spanSingleton_eq_pow_mul_stickelbergerElement L P 𝔭 𝓟 hζ hmf hmd β
   obtain ⟨x, hx⟩ := prodGaussSum_mem L P hζ hmd (lift_galEquivZMod_eq_zero_iff_dvd.mpr ⟨_, hν⟩)
   refine ⟨x, hx, ?_⟩
   have : x ^ m = y := by
     apply FaithfulSMul.algebraMap_injective k L
     rw [map_pow, hx, hy]
-  rw [← pow_left_inj (NeZero.ne m), ← map_pow, this, hy', hν, ← nsmul_eq_mul,
-    MonoidAlgebra.pow_nsmul (by simp [IsMaximal.ne_bot_of_isIntegral_int])]
+  rw [← pow_left_inj (NeZero.ne m), ← map_pow, this, hy', hν, ← nsmul_eq_mul, ← Finset.prod_pow]
+  simp_rw [MonoidAlgebra.coeff_smul_apply, nsmul_eq_mul, zpow_mul', zpow_natCast]
 
 end PrimePow
 
@@ -488,7 +492,7 @@ theorem isPrincipal_pow_of_mem_stickelbergerIdeal_of_orderOf_eq {f d : ℕ} [NeZ
     [Field L] [NumberField L] [IsCyclotomicExtension {p * (p ^ f - 1)} ℚ L] [Algebra k L]
     (hmf : orderOf (p : ZMod m) = f) (hmd : p ^ f - 1 = m * d) {ν : ℤ[Gal(k/ℚ)]}
     (hν : ν ∈ stickelbergerIdeal k m) :
-    (↑((𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ ν) : Submodule (𝓞 k) k).IsPrincipal := by
+    (↑(∏ g, (g • (𝔭 : FractionalIdeal (𝓞 k)⁰ k)) ^ ν.coeff g) : Submodule (𝓞 k) k).IsPrincipal := by
   have : NeZero (p ^ f - 1) :=
     ⟨Nat.sub_ne_zero_of_lt (Nat.one_lt_pow (NeZero.ne f) hp.out.one_lt)⟩
   have : Fact ((p ^ f - 1).Coprime p) := ⟨by
@@ -521,7 +525,7 @@ theorem isPrincipal_pow_of_mem_stickelbergerIdeal_of_orderOf_eq {f d : ℕ} [NeZ
 
 theorem isPrincipal_pow_of_mem_stickelbergerIdeal (hmp : p.Coprime m) {ν : ℤ[Gal(k/ℚ)]}
     (hν : ν ∈ stickelbergerIdeal k m) :
-    (↑((𝔭 : FractionalIdeal (𝓞 k)⁰ k) ^ ν) : Submodule (𝓞 k) k).IsPrincipal := by
+    (↑(∏ g, (g • (𝔭 : FractionalIdeal (𝓞 k)⁰ k)) ^ ν.coeff g) : Submodule (𝓞 k) k).IsPrincipal := by
   set f := orderOf (p : ZMod m) with f_def
   let d := (p ^ f - 1) / m
   have hmd : p ^ f - 1 = m * d := by
@@ -552,15 +556,22 @@ end Principal
 
 section ClassGroup
 
+open Representation
+
 variable {m : ℕ} [NeZero m] {k : Type*} [Field k] [NumberField k] [IsCyclotomicExtension {m} ℚ k]
 
-attribute [local instance] Units.mulDistribMulActionRight in
-theorem pow_eq_one_of_mem_stickelbergerIdeal {ν : ℤ[Gal(k/ℚ)]} (hν : ν ∈ stickelbergerIdeal k m)
-    (C : ClassGroup (𝓞 k)) :
-    C ^ ν = 1 := by
+theorem stickelbergerIdeal_le_annihilator :
+    stickelbergerIdeal k m ≤ Module.annihilator ℤ[Gal(k/ℚ)] Cl(k) := by
+  intro ν hν
+  refine Module.mem_annihilator.mpr fun x ↦ ?_
+  rw [← (ClassGroup.rep _ _).asModuleEquiv.map_eq_zero_iff, asModuleEquiv_map_smul,
+    ← MonoidAlgebra.sum_single_coeff ν, map_sum, LinearMap.sum_apply]
+  simp_rw [asAlgebraHom_single, LinearMap.smul_apply, ofMulDistribMulAction_apply_apply,
+    ← ofMul_zpow, ← ofMul_prod, ofMul_eq_zero]
+  generalize Additive.toMul ((ClassGroup.rep _ _).asModuleEquiv x) = C
   induction C using ClassGroup.induction_on_not_dvd
     (hJ := (by simpa using NeZero.ne m : Ideal.span {(2 * m : 𝓞 k)} ≠ ⊥)) with
-  | one => rw [MonoidAlgebra.one_pow]
+  | one => simp
   | mul 𝔭 C h𝔭 h𝔭J hC =>
     have : NeZero 𝔭.val := ⟨nonZeroDivisors.coe_ne_zero 𝔭⟩
     have : 𝔭.val.IsMaximal := Ideal.isMaximal_of_isPrime_of_ne_bot 𝔭.val (NeZero.ne _)
@@ -573,19 +584,19 @@ theorem pow_eq_one_of_mem_stickelbergerIdeal {ν : ℤ[Gal(k/ℚ)]} (hν : ν �
       contrapose hp'
       exact hp.out.eq_two_or_odd'.resolve_right hp' ▸ Nat.dvd_mul_right 2 m⟩
     have hpm : p.Coprime m := by grind [hp.out.coprime_iff_not_dvd]
-    rw [MonoidAlgebra.mul_pow, hC, mul_one, ← ClassGroup.mk_mk0 k,
-      ← MonoidAlgebra.map_pow _ (fun g I ↦ (ClassGroup.smul_mk' g I).symm) (Group.isUnit _),
-      ClassGroup.mk_eq_one_iff, Units.val_monoidAlgebra_pow]
+    simp_rw [smul_mul', mul_zpow, Finset.prod_mul_distrib, hC, mul_one, ← ClassGroup.mk_mk0 k,
+      ClassGroup.smul_mk', ← map_zpow, ← map_prod, ClassGroup.mk_eq_one_iff, Units.coe_prod,
+      Units.val_zpow_eq_zpow_val, Units.coe_smul, FractionalIdeal.coe_mk0]
     exact isPrincipal_pow_of_mem_stickelbergerIdeal 𝔭.val hpm hν
 
 variable (k m) in
-theorem pow_stickelbergerElement_eq_one' (C : ClassGroup (𝓞 k)) :
-    C ^ stickelbergerElement k m = 1 :=
-  pow_eq_one_of_mem_stickelbergerIdeal (mem_stickelbergerIdeal.mpr ⟨m, rfl⟩) C
+theorem stickelbergerElement_mem_annihilator' :
+    stickelbergerElement k m ∈ Module.annihilator ℤ[Gal(k/ℚ)] Cl(k) :=
+  stickelbergerIdeal_le_annihilator (mem_stickelbergerIdeal.mpr ⟨m, rfl⟩)
 
-theorem pow_stickelbergerElementSmooth_eq_one {c : ℤ} (hc : IsCoprime c m) (C : ClassGroup (𝓞 k)) :
-    C ^ stickelbergerElementSmooth k m c = 1 :=
-  pow_eq_one_of_mem_stickelbergerIdeal (stickelbergerElementSmooth_mem_stickelbergerIdeal k hc) C
+theorem stickelbergerElementSmooth_mem_annihilator {c : ℤ} (hc : IsCoprime c m) :
+    stickelbergerElementSmooth k m c ∈ Module.annihilator ℤ[Gal(k/ℚ)] Cl(k) :=
+  stickelbergerIdeal_le_annihilator (stickelbergerElementSmooth_mem_stickelbergerIdeal k hc)
 
 end ClassGroup
 
