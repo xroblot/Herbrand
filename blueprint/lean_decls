@@ -13,11 +13,7 @@ Stickelberger.isPrincipal_prod_smul_pow_of_coprime
 ClassGroup.exists_mk0_eq_and_isCoprime
 stickelberger_theorem
 stickelbergerElement_mem_annihilator
-MonoidAlgebra.pow_def
-MonoidAlgebra.pow_add
-MonoidAlgebra.pow_mul
-MonoidAlgebra.mul_pow
-MonoidAlgebra.map_pow
+ClassGroup.rep
 Stickelberger.lift_galEquivZMod_apply
 Stickelberger.single_mul_stickelbergerElement
 Stickelberger.dvd_single_sub_natCast_mul_stickelbergerElement

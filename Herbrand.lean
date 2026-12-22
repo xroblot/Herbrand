@@ -12,7 +12,6 @@ public import Herbrand.Prereqs.BigOperators
 public import Herbrand.Prereqs.Ideal
 public import Herbrand.Prereqs.MonoidAlgebra
 public import Herbrand.Prereqs.MulChar
-public import Herbrand.Prereqs.MulDistribMulAction
 public import Herbrand.Prereqs.Normal
 public import Herbrand.Prereqs.Padic
 public import Herbrand.Prereqs.Rat

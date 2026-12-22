@@ -5,7 +5,6 @@ Authors: Xavier Roblot
 -/
 module
 
-public import Herbrand.Prereqs.MulDistribMulAction
 public import Mathlib.NumberTheory.NumberField.Cyclotomic.Stickelberger
 public import Mathlib.RepresentationTheory.Basic
 

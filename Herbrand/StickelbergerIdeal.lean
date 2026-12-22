@@ -8,7 +8,6 @@ module
 public import Herbrand.Prereqs.Ideal
 public import Herbrand.Prereqs.MonoidAlgebra
 public import Herbrand.Prereqs.MulChar
-public import Herbrand.Prereqs.MulDistribMulAction
 public import Herbrand.Prereqs.Normal
 public import Herbrand.Prereqs.Stickelberger
 public import Mathlib.Algebra.GroupWithZero.Torsion

@@ -268,8 +268,7 @@ from \ref{lem:si_smul_stickelberger}.
 
 \begin{definition}
   \label{def:si_groupRing_action}
-  \lean{MonoidAlgebra.pow_def, MonoidAlgebra.pow_add, MonoidAlgebra.pow_mul, MonoidAlgebra.mul_pow,
-    MonoidAlgebra.map_pow}
+  \lean{ClassGroup.rep}
   \leanok
   Let $M$ be an abelian group, written multiplicatively, on which $G$ acts by group
   automorphisms. For $x \in M$ and $\nu = \sum_{\sigma \in G} n_\sigma \sigma \in \ZZ[G]$, we set
@@ -284,6 +283,10 @@ from \ref{lem:si_smul_stickelberger}.
   $\mathrm{Cl}(k)$. The maps $x \mapsto (x)$ and $\mathfrak{a} \mapsto [\mathfrak{a}]$ are
   $G$-equivariant. For $\nu = \Theta$, this is the notation $\mathfrak{a}^{\Theta}$ of
   Section~\ref{sec:setting}.
+
+  In Lean, only the class group is given this structure, as the $\ZZ[G]$-module attached to the
+  representation of $G$ on $\mathrm{Cl}(k)$; for fractional ideals, the products
+  $\prod_{\sigma} \sigma(\mathfrak{a})^{n_\sigma}$ are written out.
 \end{definition}
 
 \begin{definition}
