@@ -8,6 +8,7 @@ module
 public import Herbrand.Basic
 public import Herbrand.Herbrand
 public import Herbrand.Minus
+public import Herbrand.PPart
 public import Herbrand.Prereqs.Bernoulli
 public import Herbrand.Prereqs.BigOperators
 public import Herbrand.Prereqs.Ideal

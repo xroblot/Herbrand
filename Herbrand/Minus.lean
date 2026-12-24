@@ -6,6 +6,7 @@ Authors: Xavier Roblot
 module
 
 public import Herbrand.Herbrand
+public import Herbrand.PPart
 public import Herbrand.Prereqs.OrderOfElement
 
 /-!
@@ -34,6 +35,8 @@ local notation3 "σ[" a ", " r "]" => MonoidAlgebra.single ((galEquivZMod p K).s
 
 noncomputable def idempotent (i : ℕ) : ℤ[Gal(K/ℚ)] :=
   -∑ t : (ZMod p)ˣ, σ[t, (t : ZMod p).val ^ (p - 1 - i)]
+
+/- Commented out: to be restated on `Cl(K)[p]`.
 
 variable {K p}
 
@@ -94,5 +97,6 @@ theorem eq_zero_of_single_smul_eq_val_smul {C : Cl(K)} (hC : addOrderOf C ∣ p)
     (hσ : ∀ a : (ZMod p)ˣ, σ[a, 1] • C = ((a : ZMod p).val : ℤ) • C) :
     C = 0 := by
   sorry
+-/
 
 end Minus
