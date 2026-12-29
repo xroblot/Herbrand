@@ -6,7 +6,6 @@ Authors: Xavier Roblot
 module
 
 public import Herbrand.Herbrand
-public import Herbrand.PPart
 public import Herbrand.Prereqs.OrderOfElement
 
 /-!

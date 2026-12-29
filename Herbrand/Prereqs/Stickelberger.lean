@@ -19,6 +19,11 @@ of `ℤ[Gal(k/ℚ)]` on the class group.
 * `ClassGroup.rep`
 * `Stickelberger.stickelbergerElement`
 * `stickelbergerElement_mem_annihilator`
+
+## Notation
+
+* `Cl(k)`: the class group of `k` as a `ℤ[Gal(k/ℚ)]`-module.
+* `Cl(k)[p]`: its `p`-torsion, the `ℤ[Gal(k/ℚ)]`-submodule of the classes killed by `p`.
 -/
 
 public section
@@ -37,6 +42,10 @@ noncomputable abbrev rep : Representation ℤ G (Additive (ClassGroup R)) :=
 end ClassGroup
 
 scoped[Stickelberger] notation3 "Cl(" k ")" => (ClassGroup.rep Gal(k/ℚ) (𝓞 k)).asModule
+
+scoped[Stickelberger] notation3 "Cl(" k ")[" p "]" =>
+  LinearMap.ker (p • LinearMap.id : (ClassGroup.rep Gal(k/ℚ) (𝓞 k)).asModule →ₗ[ℤ[Gal(k/ℚ)]]
+    (ClassGroup.rep Gal(k/ℚ) (𝓞 k)).asModule)
 
 namespace Stickelberger
 
