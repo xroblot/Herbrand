@@ -1012,8 +1012,8 @@ identities in $\ZZ[G]$ modulo $p$.
 \begin{lemma}
   \label{lem:mn_eigen}
   \uses{def:mn_idempotent, def:si_groupRing_action}
-  % \lean{Minus.single_smul_idempotent_smul}
-  % \leanok
+  \lean{Minus.single_smul_idempotent_smul}
+  \leanok
   Let $i$ be an integer with $0 \leq i \leq p - 1$, and let $C \in \mathrm{Cl}(K)$ be an ideal
   class with $C^p = 1$. Then, for all $a \in (\ZZ/p\ZZ)^\times$,
   \[
@@ -1022,7 +1022,7 @@ identities in $\ZZ[G]$ modulo $p$.
 \end{lemma}
 
 \begin{proof}
-  % \leanok
+  \leanok
   Since $G$ is commutative, $\sigma_a(C^{e_i}) = C^{\sigma_a e_i}$. Reindexing the sum by
   $s = at$ gives
   \[
@@ -1036,8 +1036,8 @@ identities in $\ZZ[G]$ modulo $p$.
 \begin{lemma}
   \label{lem:mn_sum}
   \uses{def:mn_idempotent, def:si_groupRing_action}
-  % \lean{Minus.sum_idempotent_smul}
-  % \leanok
+  \lean{Minus.sum_idempotent_smul}
+  \leanok
   Let $C \in \mathrm{Cl}(K)$ be an ideal class with $C^p = 1$. Then
   \[
     \prod_{i=0}^{p-2} C^{e_i} = C.
@@ -1045,7 +1045,7 @@ identities in $\ZZ[G]$ modulo $p$.
 \end{lemma}
 
 \begin{proof}
-  % \leanok
+  \leanok
   The product is $C^{\nu}$ with
   \[
     \nu = \sum_{i=0}^{p-2} e_i
@@ -1060,8 +1060,8 @@ identities in $\ZZ[G]$ modulo $p$.
 \begin{lemma}
   \label{lem:mn_conj}
   \uses{def:si_groupRing_action}
-  % \lean{Minus.eq_zero_of_even}
-  % \leanok
+  \lean{Minus.eq_zero_of_even}
+  \leanok
   Let $i$ be a nonnegative integer, and let $D \in \mathrm{Cl}(K)$ be an ideal class with $D^p = 1$,
   $J(D) = D^{-1}$ and $\sigma_a(D) = D^{\langle a \rangle^i}$ for all
   $a \in (\ZZ/p\ZZ)^\times$. If $i$ is even, then $D = 1$.
@@ -1076,8 +1076,8 @@ identities in $\ZZ[G]$ modulo $p$.
 \begin{lemma}
   \label{lem:mn_one}
   \uses{prop:hb_dvd_sum}
-  % \lean{Minus.eq_zero_of_single_smul_eq_val_smul}
-  % \leanok
+  \lean{Minus.eq_zero_of_single_smul_eq_val_smul}
+  \leanok
   Let $C \in \mathrm{Cl}(K)$ be an ideal class with $C^p = 1$ and
   $\sigma_a(C) = C^{\langle a \rangle}$ for all $a \in (\ZZ/p\ZZ)^\times$. Then $C = 1$.
 \end{lemma}

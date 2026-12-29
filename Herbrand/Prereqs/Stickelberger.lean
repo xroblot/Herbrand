@@ -19,6 +19,7 @@ of `ℤ[Gal(k/ℚ)]` on the class group.
 * `ClassGroup.rep`
 * `Stickelberger.stickelbergerElement`
 * `stickelbergerElement_mem_annihilator`
+* `mem_torsion_iff_addOrderOf_dvd`
 
 ## Notation
 
@@ -112,5 +113,10 @@ theorem _root_.IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq (n₁
   exact ⟨y, hy⟩
 
 end MemRange
+
+theorem mem_torsion_iff_addOrderOf_dvd {k : Type*} [Field k] [NumberField k] {p : ℕ}
+    {C : Cl(k)} :
+    C ∈ Cl(k)[p] ↔ addOrderOf C ∣ p :=
+  addOrderOf_dvd_iff_nsmul_eq_zero.symm
 
 end Stickelberger
