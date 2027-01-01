@@ -61,5 +61,7 @@ Herbrand.dvd_num_bernoulli
 Minus.idempotent
 Minus.single_smul_idempotent_smul
 Minus.sum_idempotent_smul
-Minus.eq_zero_of_even
+Minus.single_smul_idempotent_smul_of_even
+Minus.eq_zero_of_single_smul_eq_self
 Minus.eq_zero_of_single_smul_eq_val_smul
+Minus.exists_dvd_num_bernoulli_of_dvd_card

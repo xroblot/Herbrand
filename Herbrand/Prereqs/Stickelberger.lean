@@ -19,12 +19,10 @@ of `ℤ[Gal(k/ℚ)]` on the class group.
 * `ClassGroup.rep`
 * `Stickelberger.stickelbergerElement`
 * `stickelbergerElement_mem_annihilator`
-* `mem_torsion_iff_addOrderOf_dvd`
 
 ## Notation
 
 * `Cl(k)`: the class group of `k` as a `ℤ[Gal(k/ℚ)]`-module.
-* `Cl(k)[p]`: its `p`-torsion, the `ℤ[Gal(k/ℚ)]`-submodule of the classes killed by `p`.
 -/
 
 public section
@@ -43,10 +41,6 @@ noncomputable abbrev rep : Representation ℤ G (Additive (ClassGroup R)) :=
 end ClassGroup
 
 scoped[Stickelberger] notation3 "Cl(" k ")" => (ClassGroup.rep Gal(k/ℚ) (𝓞 k)).asModule
-
-scoped[Stickelberger] notation3 "Cl(" k ")[" p "]" =>
-  LinearMap.ker (p • LinearMap.id : (ClassGroup.rep Gal(k/ℚ) (𝓞 k)).asModule →ₗ[ℤ[Gal(k/ℚ)]]
-    (ClassGroup.rep Gal(k/ℚ) (𝓞 k)).asModule)
 
 namespace Stickelberger
 
@@ -74,8 +68,7 @@ theorem coeff_stickelbergerElement (k : Type*) [Field k] [NumberField k] (m : �
 /-- The Stickelberger element annihilates the class group. -/
 theorem _root_.stickelbergerElement_mem_annihilator (k : Type*) [Field k] [NumberField k] (m : ℕ)
     [NeZero m] [IsCyclotomicExtension {m} ℚ k] :
-    stickelbergerElement k m ∈
-      Module.annihilator ℤ[Gal(k/ℚ)] Cl(k) := by
+    stickelbergerElement k m ∈ Module.annihilator ℤ[Gal(k/ℚ)] Cl(k) := by
   refine Module.mem_annihilator.mpr fun C ↦ ?_
   rw [← (ClassGroup.rep _ _).asModuleEquiv.map_eq_zero_iff]
   rw [asModuleEquiv_map_smul, stickelbergerElement, map_sum, LinearMap.sum_apply]
@@ -113,10 +106,5 @@ theorem _root_.IsCyclotomicExtension.Rat.mem_range_algebraMap_of_forall_eq (n₁
   exact ⟨y, hy⟩
 
 end MemRange
-
-theorem mem_torsion_iff_addOrderOf_dvd {k : Type*} [Field k] [NumberField k] {p : ℕ}
-    {C : Cl(k)} :
-    C ∈ Cl(k)[p] ↔ addOrderOf C ∣ p :=
-  addOrderOf_dvd_iff_nsmul_eq_zero.symm
 
 end Stickelberger

@@ -14,15 +14,20 @@ public import Mathlib.GroupTheory.OrderOfElement
 
 If a unit `a` of a monoid acts on a monoid `M` by monoid homomorphisms, then `a • x` and `x` have
 the same order. Same for the additive order if `a` acts on an additive monoid by additive maps. In
-particular, this holds for every element of a group acting. For an arbitrary scalar, the order of
-`a • x` divides that of `x`.
+particular, this holds for every element of a group acting. For an arbitrary scalar acting by
+monoid homomorphisms, the order of `a • x` divides that of `x`.
+
+The order of an element of a submonoid, for any `SubmonoidClass`, is its order in the ambient
+monoid (`orderOf_coe`).
 -/
 
 public section
 
-theorem addOrderOf_smul_dvd' {α M : Type*} [AddMonoid M] [DistribSMul α M] (a : α) (x : M) :
-    addOrderOf (a • x) ∣ addOrderOf x :=
-  addOrderOf_map_dvd (DistribSMul.toAddMonoidHom M a) x
+@[to_additive (attr := simp)]
+theorem orderOf_coe {S G : Type*} [Monoid G] [SetLike S G] [SubmonoidClass S G] {H : S}
+    (x : H) :
+    orderOf (x : G) = orderOf x :=
+  orderOf_injective (SubmonoidClass.subtype H) Subtype.val_injective x
 
 theorem orderOf_smul_dvd {α M : Type*} [Monoid α] [Monoid M] [MulDistribMulAction α M] (a : α)
     (x : M) :

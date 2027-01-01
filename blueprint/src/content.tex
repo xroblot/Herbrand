@@ -980,7 +980,8 @@ in that chapter is an auxiliary prime, which plays no role here.
 \begin{remark}
   For $i = 1$, the corollary \ref{cor:bc_dvd_num} does not apply, since $n = p - 1$. In that
   case, every class $C$ with $C^p = 1$ and $\sigma_a(C) = C^{\langle a \rangle}$ for all $a$
-  is trivial, by \ref{prop:hb_dvd_sum} with $c = p + 1$: this is \ref{lem:mn_one}.
+  is trivial, since the Stickelberger element acts on such a class as $p - 1$: this is
+  \ref{lem:mn_one}.
 \end{remark}
 
 \chapter{The minus part of the class number}
@@ -988,7 +989,9 @@ in that chapter is an auxiliary prime, which plays no role here.
 
 In this chapter, the notation is as in Chapter~\ref{chap:herbrand}. The element
 $J = \sigma_{-1} \in G$ is complex conjugation, $K^+$ is the maximal real subfield of $K$, and
-$h = |\mathrm{Cl}(K)|$, $h^+ = |\mathrm{Cl}(K^+)|$ are the class numbers. The goal is the first
+$h = |\mathrm{Cl}(K)|$, $h^+ = |\mathrm{Cl}(K^+)|$ are the class numbers. The minus part
+$\mathrm{Cl}(K)^-$ is the subgroup of the ideal classes $C \in \mathrm{Cl}(K)$ with
+$J(C) = C^{-1}$. The goal is the first
 half of Kummer's criterion for the minus part: if $p$ divides $h^- = h / h^+$, then $p$ divides
 the numerator of some Bernoulli number $B_k$ with $k$ even and $2 \leq k \leq p - 3$.
 
@@ -1060,7 +1063,7 @@ identities in $\ZZ[G]$ modulo $p$.
 \begin{lemma}
   \label{lem:mn_conj}
   \uses{def:si_groupRing_action}
-  \lean{Minus.eq_zero_of_even}
+  \lean{Minus.single_smul_idempotent_smul_of_even, Minus.eq_zero_of_single_smul_eq_self}
   \leanok
   Let $i$ be a nonnegative integer, and let $D \in \mathrm{Cl}(K)$ be an ideal class with $D^p = 1$,
   $J(D) = D^{-1}$ and $\sigma_a(D) = D^{\langle a \rangle^i}$ for all
@@ -1068,6 +1071,7 @@ identities in $\ZZ[G]$ modulo $p$.
 \end{lemma}
 
 \begin{proof}
+  \leanok
   The element $J$ is $\sigma_{-1}$ and $\langle -1 \rangle = p - 1$, so
   $D^{-1} = D^{(p-1)^i}$. Since $i$ is even, $(p - 1)^i \equiv 1 \pmod p$, so $D^{-1} = D$.
   The order of the class $D$ divides both $2$ and $p$, and $p$ is odd.
@@ -1075,7 +1079,7 @@ identities in $\ZZ[G]$ modulo $p$.
 
 \begin{lemma}
   \label{lem:mn_one}
-  \uses{prop:hb_dvd_sum}
+  \uses{cor:stickelberger_annihilates}
   \lean{Minus.eq_zero_of_single_smul_eq_val_smul}
   \leanok
   Let $C \in \mathrm{Cl}(K)$ be an ideal class with $C^p = 1$ and
@@ -1083,22 +1087,28 @@ identities in $\ZZ[G]$ modulo $p$.
 \end{lemma}
 
 \begin{proof}
-  Assume $C \neq 1$, and apply \ref{prop:hb_dvd_sum} with $i = 1$ and $c = p + 1$. For
-  $0 \leq b \leq p - 1$, we have $\lfloor (p+1)b/p \rfloor = b$, so $p$ divides
-  $\sum_{b=1}^{p-1} b^{p-1}$. By Fermat's little theorem, this sum is congruent to
-  $p - 1$ modulo $p$, a contradiction.
+  \leanok
+  By \ref{cor:stickelberger_annihilates}, the Stickelberger element
+  $\Theta = \sum_{a} \langle a \rangle\, \sigma_{a^{-1}}$ annihilates $C$. For every
+  $a \in (\ZZ/p\ZZ)^\times$, we have
+  $\sigma_{a^{-1}}(C)^{\langle a \rangle} = C^{\langle a^{-1} \rangle \langle a \rangle} = C$,
+  since $\langle a^{-1} \rangle \langle a \rangle \equiv 1 \pmod{p}$ and $C^p = 1$. Hence
+  $1 = C^{\Theta} = C^{p-1} = C^{-1}$, so $C = 1$.
 \end{proof}
 
 \begin{theorem}
   \label{thm:mn_minus_class}
   \uses{lem:mn_eigen, lem:mn_sum, lem:mn_conj, lem:mn_one, thm:herbrand}
-  Assume that there is an ideal class $C \in \mathrm{Cl}(K)$ with $C \neq 1$, $C^p = 1$ and
-  $J(C) = C^{-1}$. Then there is an even integer $k$ with $2 \leq k \leq p - 3$ such that $p$
-  divides the numerator of $B_k$.
+  \lean{Minus.exists_dvd_num_bernoulli_of_dvd_card}
+  \leanok
+  If $p$ divides the order of $\mathrm{Cl}(K)^-$, then there is an even integer $k$ with
+  $2 \leq k \leq p - 3$ such that $p$ divides the numerator of $B_k$.
 \end{theorem}
 
 \begin{proof}
-  By \ref{lem:mn_sum}, there is an integer $i$ with $0 \leq i \leq p - 2$ such that the class
+  \leanok
+  By Cauchy's theorem, there is an ideal class $C \in \mathrm{Cl}(K)^-$ of order $p$, so
+  $C \neq 1$, $C^p = 1$ and $J(C) = C^{-1}$. By \ref{lem:mn_sum}, there is an integer $i$ with $0 \leq i \leq p - 2$ such that the class
   $D = C^{e_i}$ is not trivial. It satisfies $D^p = 1$, and $\sigma_a(D) = D^{\langle a
   \rangle^i}$ for all $a$ by \ref{lem:mn_eigen}. Since $G$ is commutative,
   $J(D) = J(C)^{e_i} = D^{-1}$. By \ref{lem:mn_conj}, the integer $i$ is odd, and $i \neq 1$
@@ -1126,17 +1136,15 @@ identities in $\ZZ[G]$ modulo $p$.
 \begin{proposition}
   \label{prop:mn_exists_minus_class}
   \uses{lem:mn_norm_ext}
-  Assume that $v_p(h^+) < v_p(h)$. Then there is an ideal class $C \in \mathrm{Cl}(K)$ with
-  $C \neq 1$, $C^p = 1$ and $J(C) = C^{-1}$.
+  If $v_p(h^+) < v_p(h)$, then $p$ divides the order of $\mathrm{Cl}(K)^-$.
 \end{proposition}
 
 \begin{proof}
   Let $\varphi : \mathrm{Cl}(K) \to \mathrm{Cl}(K)$ be the group homomorphism
-  $C \mapsto C \, J(C)$. Its kernel is the subgroup of classes with $J(C) = C^{-1}$. By
+  $C \mapsto C \, J(C)$. Its kernel is $\mathrm{Cl}(K)^-$. By
   \ref{lem:mn_norm_ext}, its image is $\iota(N(\mathrm{Cl}(K)))$, a quotient of a subgroup of
   $\mathrm{Cl}(K^+)$, so its order divides $h^+$. Hence the order of the kernel, which is
-  $h / |\operatorname{im} \varphi|$, is divisible by $p$. By Cauchy's theorem, the kernel
-  contains an element of order $p$.
+  $h / |\operatorname{im} \varphi|$, is divisible by $p$.
 \end{proof}
 
 \begin{theorem}
