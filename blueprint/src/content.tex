@@ -423,6 +423,7 @@ $m$, since $q - 1 = md$. So $g_{db}$ is well defined for $b \in \ZZ/m\ZZ$.
   \label{def:si_gamma}
   \lean{Stickelberger.prodGaussSum, Stickelberger.prodGaussSum_add,
     Stickelberger.prodGaussSum_nsmul, Stickelberger.prodGaussSum_single}
+  \leanok
   \uses{def:gauss_sum_s, lem:GaussSum_periodic, lem:gaussSum_ne_zero}
   For $\beta = \sum_{b} x_b \sigma_b \in \ZZ[G]$, we set
   \[
@@ -991,9 +992,8 @@ In this chapter, the notation is as in Chapter~\ref{chap:herbrand}. The element
 $J = \sigma_{-1} \in G$ is complex conjugation, $K^+$ is the maximal real subfield of $K$, and
 $h = |\mathrm{Cl}(K)|$, $h^+ = |\mathrm{Cl}(K^+)|$ are the class numbers. The minus part
 $\mathrm{Cl}(K)^-$ is the subgroup of the ideal classes $C \in \mathrm{Cl}(K)$ with
-$J(C) = C^{-1}$. The goal is the first
-half of Kummer's criterion for the minus part: if $p$ divides $h^- = h / h^+$, then $p$ divides
-the numerator of some Bernoulli number $B_k$ with $k$ even and $2 \leq k \leq p - 3$.
+$J(C) = C^{-1}$. The goal is to show that, if $p$ divides the order of $\mathrm{Cl}(K)^-$, then $p$
+divides the numerator of some Bernoulli number $B_k$ with $k$ even and $2 \leq k \leq p - 3$.
 
 The class $C$ of Chapter~\ref{chap:herbrand} lies in an eigencomponent of the $p$-torsion of
 $\mathrm{Cl}(K)$. Since this $p$-torsion is killed by $p$, the eigencomponents are cut out by
@@ -1116,53 +1116,17 @@ identities in $\ZZ[G]$ modulo $p$.
   the numerator of $B_{p-i}$. The integer $k = p - i$ is even and $2 \leq k \leq p - 3$.
 \end{proof}
 
-\section{The minus part of the class number}
-
-\begin{lemma}
-  \label{lem:mn_norm_ext}
-  Let $\iota : \mathrm{Cl}(K^+) \to \mathrm{Cl}(K)$ be the map induced by extension of ideals,
-  and let $N : \mathrm{Cl}(K) \to \mathrm{Cl}(K^+)$ be the map induced by the relative norm.
-  Then, for every $C \in \mathrm{Cl}(K)$,
-  \[
-    \iota(N(C)) = C \, J(C).
-  \]
-\end{lemma}
-
-\begin{proof}
-  The extension $K/K^+$ is Galois with group $\{1, J\}$. For an ideal $I$ of $\cO_K$, the
-  extension of $N_{K/K^+}(I)$ to $\cO_K$ is $I \, J(I)$.
-\end{proof}
-
-\begin{proposition}
-  \label{prop:mn_exists_minus_class}
-  \uses{lem:mn_norm_ext}
-  If $v_p(h^+) < v_p(h)$, then $p$ divides the order of $\mathrm{Cl}(K)^-$.
-\end{proposition}
-
-\begin{proof}
-  Let $\varphi : \mathrm{Cl}(K) \to \mathrm{Cl}(K)$ be the group homomorphism
-  $C \mapsto C \, J(C)$. Its kernel is $\mathrm{Cl}(K)^-$. By
-  \ref{lem:mn_norm_ext}, its image is $\iota(N(\mathrm{Cl}(K)))$, a quotient of a subgroup of
-  $\mathrm{Cl}(K^+)$, so its order divides $h^+$. Hence the order of the kernel, which is
-  $h / |\operatorname{im} \varphi|$, is divisible by $p$.
-\end{proof}
-
-\begin{theorem}
-  \label{thm:mn_kummer_minus}
-  \uses{prop:mn_exists_minus_class, thm:mn_minus_class}
-  Assume that $v_p(h^+) < v_p(h)$. Then there is an even integer $k$ with
-  $2 \leq k \leq p - 3$ such that $p$ divides the numerator of $B_k$.
-\end{theorem}
-
-\begin{proof}
-  Combine \ref{prop:mn_exists_minus_class} and \ref{thm:mn_minus_class}.
-\end{proof}
-
 \begin{remark}
-  The class number $h^+$ divides $h$, so the hypothesis says that $p$ divides
-  $h^- = h / h^+$. The divisibility $h^+ \mid h$ comes from the surjectivity of the norm map
-  $N$, which uses class field theory, since $K/K^+$ is ramified at the prime above $p$. It is
-  not needed here. The converse of \ref{thm:mn_kummer_minus} follows from the analytic class
-  number formula for $h^-$. The full Kummer criterion, with $h$ in place of $h^-$, also needs
-  the implication $p \mid h^+ \Rightarrow p \mid h^-$, which uses class field theory.
+  The order of $\mathrm{Cl}(K)^-$ is related to the classical minus class number
+  $h^- = h / h^+$ as follows. The map $\mathrm{Cl}(K) \to \mathrm{Cl}(K)$,
+  $C \mapsto C \, J(C)$, has kernel $\mathrm{Cl}(K)^-$, and its image is $\iota(N(\mathrm{Cl}(K)))$,
+  where $N : \mathrm{Cl}(K) \to \mathrm{Cl}(K^+)$ is induced by the relative norm and
+  $\iota : \mathrm{Cl}(K^+) \to \mathrm{Cl}(K)$ by extension of ideals. The map $N$ is
+  surjective, by class field theory, since $K/K^+$ is ramified at the prime above $p$, and the
+  kernel of $\iota$ has order at most $2$. Hence $|\mathrm{Cl}(K)^-|$ and $h^-$ agree
+  up to a power of $2$, and \ref{thm:mn_minus_class} says that, if the odd prime $p$ divides
+  $h^-$, then $p$ is irregular. This is one half of Kummer's criterion for the minus part. The
+  converse follows from the analytic class number formula for $h^-$, and the full criterion,
+  with $h$ in place of $h^-$, also needs the implication $p \mid h^+ \Rightarrow p \mid h^-$.
+  These are not formalized here.
 \end{remark}

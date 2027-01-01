@@ -12,10 +12,24 @@ components `A(ω^i)` along the powers of the Teichmüller character `ω`.
 **Theorem (Herbrand, 1932).** Let `i` be an odd integer with `3 ≤ i ≤ p - 2`. If the component
 `A(ω^i)` is nontrivial, then `p` divides the numerator of the Bernoulli number `B_{p-i}`.
 
-The theorem refines one direction of Kummer's criterion: if `p` divides the class number of
-`ℚ(ζ_p)`, then `p` divides the numerator of one of `B_2, B_4, …, B_{p-3}`. Herbrand's theorem says
-which Bernoulli number is responsible for each component. The converse, that `p ∣ B_{p-i}` forces
-`A(ω^i) ≠ 0`, is Ribet's theorem (1976) and is not part of this project.
+In Lean, this is `Herbrand.dvd_num_bernoulli`, stated for an ideal class `C` of order `p` on which
+`σ_a` acts as `C ↦ C ^ (a ^ i)`.
+
+The project then deduces one half of Kummer's criterion for the minus part. Let `Cl(K)⁻` be the
+subgroup of the ideal classes `C` with `J(C) = C⁻¹`, where `J` is complex conjugation.
+
+**Theorem.** If `p` divides the order of `Cl(K)⁻`, then `p` divides the numerator of one of
+`B_2, B_4, …, B_{p-3}`.
+
+In Lean, this is `Minus.exists_dvd_num_bernoulli_of_dvd_card`. The proof splits the `p`-torsion
+of `Cl(K)⁻` into eigencomponents, using elements of `ℤ[G]` that are idempotent modulo `p`, and
+applies Herbrand's theorem to a nontrivial one. Herbrand's theorem says which Bernoulli number is
+responsible for each component.
+
+The order of `Cl(K)⁻` agrees with the classical minus class number `h⁻ = h / h⁺` up to a power of
+`2`, but the proof of this uses class field theory and is not part of this project, nor is the
+full Kummer criterion. The converse of Herbrand's theorem, that `p ∣ B_{p-i}` forces
+`A(ω^i) ≠ 0`, is Ribet's theorem (1976) and is not part of this project either.
 
 The [blueprint](https://xroblot.github.io/Herbrand/blueprint/) gives the details of the proof.
 
@@ -28,8 +42,11 @@ The [blueprint](https://xroblot.github.io/Herbrand/blueprint/) gives the details
 
 ## Status
 
-The project is starting. It builds on Stickelberger's theorem, from the Mathlib pull request
-[#46022](https://github.com/leanprover-community/mathlib4/pull/46022).
+The project is complete: both theorems above are proved, with no `sorry`. It builds on
+Stickelberger's theorem, from the Mathlib pull request
+[#46022](https://github.com/leanprover-community/mathlib4/pull/46022), and Mathlib is pinned on
+the branch of that pull request. The files in `Herbrand/Prereqs` contain general results that are
+meant to be upstreamed to Mathlib.
 
 ## License
 
